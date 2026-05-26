@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор стоимости — наборы наклеек с эпоксидной смолой</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     ПАЛИТРА И ОБЩИЕ ПЕРЕМЕННЫЕ
+     Акцент: пыльная роза (dusty rose)
+     ============================================================ */
+  :root {
+    --bg:        #f7f2ee;   /* мягкий тёплый off-white */
+    --card:      #fffdfb;
+    --ink:       #3a3330;   /* основной тёмный текст */
+    --muted:     #8c817a;   /* приглушённый текст */
+    --line:      #e8ded6;   /* границы */
+    --accent:    #c08497;   /* пыльная роза */
+    --accent-dk: #a76b7f;
+    --accent-sf: #f3e3e7;   /* мягкий фон акцента */
+    --shadow:    0 10px 30px rgba(90, 60, 55, 0.08);
+    --shadow-sm: 0 2px 8px rgba(90, 60, 55, 0.06);
+    --radius:    16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: 32px 16px 64px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .wrap { width: 100%; max-width: 560px; }
+
+  /* ---------- ШАПКА ---------- */
+  header { text-align: center; margin-bottom: 28px; }
+
+  header h1 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.7rem, 5vw, 2.3rem);
+    line-height: 1.15;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+
+  header p {
+    margin: 0 auto;
+    max-width: 40ch;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* ---------- КАРТОЧКА ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 24px;
+  }
+
+  .field { margin-bottom: 26px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field > .label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.98rem;
+    margin-bottom: 2px;
+  }
+
+  .field > .hint {
+    display: block;
+    color: var(--muted);
+    font-size: 0.83rem;
+    margin-bottom: 12px;
+  }
+
+  /* ---------- СЕГМЕНТИРОВАННАЯ ГРУППА КНОПОК ---------- */
+  .segmented {
+    display: flex;
+    gap: 8px;
+    background: var(--bg);
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+  }
+
+  .segmented button {
+    flex: 1 1 0;
+    min-height: 44px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    border-radius: 7px;
+    cursor: pointer;
+    padding: 8px 6px;
+    transition: background .15s, color .15s, box-shadow .15s;
+    line-height: 1.2;
+  }
+
+  .segmented button .sub {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .segmented button[aria-pressed="true"] {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .segmented button[aria-pressed="true"] .sub { color: rgba(255,255,255,.85); }
+
+  .segmented button:focus-visible {
+    outline: 2px solid var(--accent-dk);
+    outline-offset: 2px;
+  }
+
+  /* ---------- СТЕППЕР КОЛИЧЕСТВА ---------- */
+  .stepper {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    max-width: 220px;
+  }
+
+  .stepper button {
+    width: 48px;
+    min-height: 48px;
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--accent-dk);
+    font-size: 1.5rem;
+    line-height: 1;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+
+  .stepper button:hover { background: var(--accent-sf); border-color: var(--accent); }
+  .stepper button:focus-visible { outline: 2px solid var(--accent-dk); outline-offset: 2px; }
+  .stepper button:disabled { opacity: .4; cursor: not-allowed; background: var(--bg); border-color: var(--line); }
+
+  .stepper input {
+    flex: 1 1 auto;
+    width: 100%;
+    text-align: center;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    /* убираем нативные стрелки */
+    -moz-appearance: textfield;
+  }
+  .stepper input::-webkit-outer-spin-button,
+  .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper input:focus-visible { outline: 2px solid var(--accent-dk); outline-offset: 2px; }
+
+  /* ---------- РАДИО-КАРТОЧКИ (рез контура) ---------- */
+  .radio-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .radio-cards label {
+    display: block;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 16px 14px;
+    cursor: pointer;
+    background: var(--card);
+    transition: border-color .15s, background .15s, box-shadow .15s;
+    min-height: 44px;
+  }
+
+  .radio-cards label:hover { border-color: var(--accent); }
+
+  .radio-cards input { position: absolute; opacity: 0; pointer-events: none; }
+
+  .radio-cards .icon { font-size: 1.7rem; line-height: 1; display: block; margin-bottom: 8px; }
+  .radio-cards .rc-title { font-weight: 600; font-size: 0.92rem; display: block; }
+  .radio-cards .rc-desc { color: var(--muted); font-size: 0.78rem; display: block; margin-top: 3px; line-height: 1.35; }
+
+  .radio-cards input:checked + .rc-body { color: var(--accent-dk); }
+  .radio-cards label:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-sf);
+    box-shadow: var(--shadow-sm);
+  }
+  .radio-cards label:has(input:focus-visible) {
+    outline: 2px solid var(--accent-dk);
+    outline-offset: 2px;
+  }
+
+  /* ---------- ПЕРЕКЛЮЧАТЕЛЬ (упаковка) ---------- */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+
+  .toggle-row .t-text { font-size: 0.92rem; font-weight: 500; }
+  .toggle-row .t-state { color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+
+  .switch { position: relative; display: inline-block; width: 52px; height: 30px; flex: 0 0 auto; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0;
+    background: #d8cbc2;
+    border-radius: 30px;
+    transition: background .2s;
+    cursor: pointer;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 24px; width: 24px;
+    left: 3px; top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: var(--shadow-sm);
+    transition: transform .2s;
+  }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(22px); }
+  .switch input:focus-visible + .slider { outline: 2px solid var(--accent-dk); outline-offset: 2px; }
+
+  /* ---------- РЕЗУЛЬТАТ ---------- */
+  .result {
+    margin-top: 24px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 26px 24px;
+    text-align: center;
+  }
+
+  .result .total-label { color: var(--muted); font-size: 0.9rem; margin: 0 0 4px; }
+
+  .result .total {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(2.4rem, 9vw, 3.2rem);
+    color: var(--accent-dk);
+    line-height: 1;
+    margin: 0;
+  }
+  .result .total .cur { font-size: 0.5em; color: var(--accent); margin-left: 4px; }
+
+  /* ---------- РАСКРЫВАЮЩАЯСЯ ДЕТАЛИЗАЦИЯ ---------- */
+  details.breakdown {
+    margin-top: 18px;
+    text-align: left;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+
+  details.breakdown summary {
+    cursor: pointer;
+    color: var(--accent-dk);
+    font-weight: 600;
+    font-size: 0.9rem;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+  }
+  details.breakdown summary::-webkit-details-marker { display: none; }
+  details.breakdown summary::before {
+    content: "▸";
+    transition: transform .15s;
+    display: inline-block;
+  }
+  details.breakdown[open] summary::before { transform: rotate(90deg); }
+  details.breakdown summary:focus-visible { outline: 2px solid var(--accent-dk); outline-offset: 2px; border-radius: 4px; }
+
+  .lines { margin-top: 12px; }
+  .line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    font-size: 0.9rem;
+    border-bottom: 1px dashed var(--line);
+  }
+  .line:last-child { border-bottom: none; }
+  .line .ldesc { color: var(--ink); }
+  .line .ldesc small { display: block; color: var(--muted); font-size: 0.78rem; }
+  .line .lval { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .line.is-zero { opacity: .45; }
+  .line.total-line {
+    border-top: 2px solid var(--line);
+    border-bottom: none;
+    margin-top: 6px;
+    padding-top: 12px;
+    font-size: 1rem;
+  }
+  .line.total-line .lval { color: var(--accent-dk); }
+
+  /* ---------- СБРОС ---------- */
+  .reset-row { text-align: center; margin-top: 20px; }
+  .reset-row button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.88rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    padding: 8px 12px;
+    min-height: 44px;
+  }
+  .reset-row button:hover { color: var(--accent-dk); }
+  .reset-row button:focus-visible { outline: 2px solid var(--accent-dk); outline-offset: 2px; border-radius: 6px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 28px; }
+
+  /* ---------- МОБИЛЬНАЯ АДАПТАЦИЯ ---------- */
+  @media (max-width: 480px) {
+    body { padding: 20px 12px 48px; }
+    .card, .result { padding: 22px 16px; }
+    .segmented { flex-wrap: wrap; }
+    .segmented button { flex: 1 1 30%; }
+    .radio-cards { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Калькулятор стоимости наборов наклеек</h1>
+    <p>Наклейки ручной работы, залитые эпоксидной смолой. Рассчитайте цену набора за пару секунд.</p>
+  </header>
+
+  <main class="card" aria-label="Параметры заказа">
+
+    <!-- 1. РАЗМЕР НАБОРА -->
+    <div class="field">
+      <span class="label" id="lbl-size">Размер набора</span>
+      <span class="hint">Физический размер листа / открытки.</span>
+      <div class="segmented" role="group" aria-labelledby="lbl-size" id="size-group">
+        <button type="button" data-value="small"  aria-pressed="false">Маленький<span class="sub">A6 · 10×15 см</span></button>
+        <button type="button" data-value="medium" aria-pressed="true">Средний<span class="sub">A5 · 15×21 см</span></button>
+        <button type="button" data-value="large"  aria-pressed="false">Большой<span class="sub">A4 · 21×30 см</span></button>
+      </div>
+    </div>
+
+    <!-- 2. КОЛИЧЕСТВО НАКЛЕЕК -->
+    <div class="field">
+      <label class="label" for="qty">Количество наклеек на листе</label>
+      <span class="hint">Больше наклеек — больше работы по вырубке (от 1 до 30).</span>
+      <div class="stepper">
+        <button type="button" id="qty-minus" aria-label="Уменьшить количество">−</button>
+        <input type="number" id="qty" inputmode="numeric" min="1" max="30" step="1" value="6"
+               aria-describedby="lbl-size" aria-label="Количество наклеек">
+        <button type="button" id="qty-plus" aria-label="Увеличить количество">+</button>
+      </div>
+    </div>
+
+    <!-- 3. ПЛОЩАДЬ ЗАЛИВКИ СМОЛОЙ -->
+    <div class="field">
+      <span class="label" id="lbl-resin">Площадь заливки смолой</span>
+      <span class="hint">Какую часть поверхности покрывает эпоксидная смола.</span>
+      <div class="segmented" role="group" aria-labelledby="lbl-resin" id="resin-group">
+        <button type="button" data-value="small"  aria-pressed="true">Малая<span class="sub">до ~20%</span></button>
+        <button type="button" data-value="medium" aria-pressed="false">Средняя<span class="sub">~21–50%</span></button>
+        <button type="button" data-value="large"  aria-pressed="false">Большая<span class="sub">более 50%</span></button>
+      </div>
+    </div>
+
+    <!-- 4. РЕЗ КОНТУРА -->
+    <div class="field">
+      <span class="label" id="lbl-cut">Тип реза</span>
+      <span class="hint">Как срезается лишний фон вокруг наклеек.</span>
+      <div class="radio-cards" role="radiogroup" aria-labelledby="lbl-cut">
+        <label>
+          <input type="radio" name="cut" value="contour" checked>
+          <span class="rc-body">
+            <span class="icon" aria-hidden="true">✂︎</span>
+            <span class="rc-title">По контуру каждой</span>
+            <span class="rc-desc">Фон срезается вокруг каждой наклейки — больше работы.</span>
+          </span>
+        </label>
+        <label>
+          <input type="radio" name="cut" value="straight">
+          <span class="rc-body">
+            <span class="icon" aria-hidden="true">▢</span>
+            <span class="rc-title">Общий контур</span>
+            <span class="rc-desc">Срезается только внешний край листа — проще и быстрее.</span>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 5. УПАКОВКА -->
+    <div class="field">
+      <span class="label" id="lbl-bag">Упаковка</span>
+      <span class="hint">Запайка в zip-пакет с многоразовой застёжкой.</span>
+      <div class="toggle-row">
+        <span class="t-text">Упаковать в zip-пакет <span class="t-state" id="bag-state">— нет</span></span>
+        <label class="switch">
+          <input type="checkbox" id="bag" aria-labelledby="lbl-bag">
+          <span class="slider" aria-hidden="true"></span>
+        </label>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- РЕЗУЛЬТАТ -->
+  <section class="result" aria-label="Итоговая стоимость">
+    <p class="total-label">Стоимость набора</p>
+    <p class="total" id="total" aria-live="polite">0<span class="cur">₽</span></p>
+
+    <details class="breakdown" id="breakdown">
+      <summary>Показать детализацию</summary>
+      <div class="lines" id="lines"></div>
+    </details>
+  </section>
+
+  <div class="reset-row">
+    <button type="button" id="reset">Сбросить к значениям по умолчанию</button>
+  </div>
+
+  <footer>Цены ориентировочные. Итоговую стоимость подтверждает мастер.</footer>
+
+</div>
+
+<script>
+"use strict";
+
+/* ================================================================
+   CONFIG — РЕДАКТИРУЙТЕ ЦЕНЫ ЗДЕСЬ
+   Все суммы в рублях (₽). Это единственное место, которое нужно
+   менять для корректировки прайса.
+   ================================================================ */
+const CONFIG = {
+  currency: "₽",
+
+  // 1. Базовая стоимость материала по размеру листа
+  sizeBase: {
+    small:  150,   // A6
+    medium: 250,   // A5
+    large:  400,   // A4
+  },
+
+  // 2. Доплата за каждую наклейку (вырубка / контурная резка)
+  perStickerCost: 12,
+
+  // 3. Коэффициент заливки смолой — умножается на базовую стоимость размера.
+  //    Итоговая доплата = resinFactor × sizeBase
+  resinFactor: {
+    small:  0.20,  // до ~20% поверхности
+    medium: 0.45,  // ~21–50%
+    large:  0.80,  // более 50%
+  },
+
+  // 4. Надбавка за рез по индивидуальному контуру (доп. труд)
+  contourSurcharge: 90,
+
+  // 5. Стоимость упаковки в zip-пакет (материал + время)
+  bagFee: 25,
+};
+
+/* Значения по умолчанию (для кнопки «Сбросить») */
+const DEFAULTS = {
+  size:  "medium",
+  qty:   6,
+  resin: "small",
+  cut:   "contour",
+  bag:   false,
+};
+
+/* ================================================================
+   СОСТОЯНИЕ
+   ================================================================ */
+const state = { ...DEFAULTS };
+
+/* ================================================================
+   ССЫЛКИ НА DOM
+   ================================================================ */
+const sizeGroup  = document.getElementById("size-group");
+const resinGroup = document.getElementById("resin-group");
+const qtyInput   = document.getElementById("qty");
+const qtyMinus   = document.getElementById("qty-minus");
+const qtyPlus    = document.getElementById("qty-plus");
+const cutRadios  = document.querySelectorAll('input[name="cut"]');
+const bagInput   = document.getElementById("bag");
+const bagState   = document.getElementById("bag-state");
+const totalEl    = document.getElementById("total");
+const linesEl    = document.getElementById("lines");
+
+const QTY_MIN = 1, QTY_MAX = 30;
+
+/* ================================================================
+   ФОРМАТИРОВАНИЕ
+   ================================================================ */
+function money(n) {
+  // округление до 2 знаков, без лишних нулей где не нужно — но в итоге
+  // показываем с двумя знаками для аккуратности прайса
+  return n.toFixed(2).replace(".", ",") + " " + CONFIG.currency;
+}
+
+/* ================================================================
+   РАСЧЁТ ЦЕНЫ
+   Возвращает массив позиций и итог.
+   ================================================================ */
+function calculate() {
+  const base   = CONFIG.sizeBase[state.size];
+  const sticky = CONFIG.perStickerCost * state.qty;
+  const resin  = CONFIG.resinFactor[state.resin] * base;
+  const cut    = state.cut === "contour" ? CONFIG.contourSurcharge : 0;
+  const bag    = state.bag ? CONFIG.bagFee : 0;
+
+  const sizeNames  = { small: "Маленький (A6)", medium: "Средний (A5)", large: "Большой (A4)" };
+  const resinNames = { small: "Малая (до 20%)", medium: "Средняя (21–50%)", large: "Большая (>50%)" };
+
+  const lines = [
+    {
+      desc: "Базовая стоимость",
+      sub:  sizeNames[state.size],
+      value: base,
+    },
+    {
+      desc: "Наклейки (вырубка)",
+      sub:  state.qty + " шт × " + money(CONFIG.perStickerCost),
+      value: sticky,
+    },
+    {
+      desc: "Заливка смолой",
+      sub:  resinNames[state.resin] + " · ×" + CONFIG.resinFactor[state.resin].toFixed(2),
+      value: resin,
+    },
+    {
+      desc: "Рез по контуру",
+      sub:  state.cut === "contour" ? "индивидуальный контур" : "общий контур — без доплаты",
+      value: cut,
+    },
+    {
+      desc: "Упаковка",
+      sub:  state.bag ? "zip-пакет" : "без пакета",
+      value: bag,
+    },
+  ];
+
+  const rawTotal = base + sticky + resin + cut + bag;
+  const total = Math.round(rawTotal * 100) / 100;
+
+  return { lines, total };
+}
+
+/* ================================================================
+   ОТРИСОВКА
+   ================================================================ */
+function render() {
+  const { lines, total } = calculate();
+
+  // Итог
+  totalEl.innerHTML = total.toFixed(2).replace(".", ",") +
+    '<span class="cur">' + CONFIG.currency + '</span>';
+
+  // Детализация
+  let html = "";
+  for (const ln of lines) {
+    html +=
+      '<div class="line' + (ln.value === 0 ? ' is-zero' : '') + '">' +
+        '<span class="ldesc">' + ln.desc + '<small>' + ln.sub + '</small></span>' +
+        '<span class="lval">' + money(ln.value) + '</span>' +
+      '</div>';
+  }
+  html +=
+    '<div class="line total-line">' +
+      '<span class="ldesc">Итого</span>' +
+      '<span class="lval">' + money(total) + '</span>' +
+    '</div>';
+  linesEl.innerHTML = html;
+}
+
+/* ================================================================
+   СИНХРОНИЗАЦИЯ UI С СОСТОЯНИЕМ
+   ================================================================ */
+function syncUI() {
+  // сегменты размера
+  sizeGroup.querySelectorAll("button").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.value === state.size));
+  });
+  // сегменты смолы
+  resinGroup.querySelectorAll("button").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.value === state.resin));
+  });
+  // количество
+  qtyInput.value = state.qty;
+  qtyMinus.disabled = state.qty <= QTY_MIN;
+  qtyPlus.disabled  = state.qty >= QTY_MAX;
+  // рез
+  cutRadios.forEach(r => { r.checked = r.value === state.cut; });
+  // пакет
+  bagInput.checked = state.bag;
+  bagState.textContent = state.bag ? "— да" : "— нет";
+}
+
+function update() {
+  syncUI();
+  render();
+}
+
+/* ================================================================
+   ОБРАБОТЧИКИ СОБЫТИЙ
+   ================================================================ */
+sizeGroup.addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  state.size = btn.dataset.value;
+  update();
+});
+
+resinGroup.addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  state.resin = btn.dataset.value;
+  update();
+});
+
+function clampQty(n) {
+  if (isNaN(n)) n = DEFAULTS.qty;
+  return Math.max(QTY_MIN, Math.min(QTY_MAX, Math.round(n)));
+}
+
+qtyMinus.addEventListener("click", () => { state.qty = clampQty(state.qty - 1); update(); });
+qtyPlus.addEventListener("click",  () => { state.qty = clampQty(state.qty + 1); update(); });
+
+qtyInput.addEventListener("input", () => {
+  // во время ввода не пережимаем агрессивно — даём допечатать
+  const v = parseInt(qtyInput.value, 10);
+  if (!isNaN(v)) { state.qty = clampQty(v); render(); }
+});
+qtyInput.addEventListener("blur", () => { state.qty = clampQty(parseInt(qtyInput.value, 10)); update(); });
+
+cutRadios.forEach(r => {
+  r.addEventListener("change", () => { state.cut = r.value; update(); });
+});
+
+bagInput.addEventListener("change", () => { state.bag = bagInput.checked; update(); });
+
+document.getElementById("reset").addEventListener("click", () => {
+  Object.assign(state, DEFAULTS);
+  document.getElementById("breakdown").open = false;
+  update();
+});
+
+/* Стартовая отрисовка */
+update();
+</script>
+</body>
+</html>
