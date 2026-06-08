@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вайбкодинг с нуля — гайд по claude dev + Loop-инжиниринг</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================= STICKY TOP NAV ================= -->
+<header class="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">CD</span>
+      <span>claude dev · гайд</span>
+    </a>
+    <nav class="nav-links" aria-label="Разделы">
+      <a href="#slovar">Словарик</a>
+      <a href="#setup">Подготовка</a>
+      <a href="#sredy">Среды</a>
+      <a href="#upravlenie">Управление</a>
+      <a href="#skilly">Скиллы</a>
+      <a href="#dizayn">Дизайн</a>
+      <a href="#promty">Приёмы</a>
+      <a href="#arhitektura">★ Архитектура</a>
+      <a href="#bezopasnost">Безопасность</a>
+      <a href="#shpargalka">Шпаргалка</a>
+      <a href="#loop">Loop</a>
+    </nav>
+    <div class="search-box">
+      <input type="text" class="js-search" placeholder="Поиск…" autocomplete="off" aria-label="Поиск по разделам">
+      <button class="clear-s js-clear-search" aria-label="Очистить">×</button>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobilePanel">☰</button>
+  </div>
+</header>
+
+<!-- mobile dropdown menu -->
+<div class="mobile-panel" id="mobilePanel" role="dialog" aria-label="Меню разделов">
+  <div class="mobile-search search-box">
+    <input type="text" class="js-search" placeholder="Поиск…" autocomplete="off" aria-label="Поиск по разделам">
+    <button class="clear-s js-clear-search" aria-label="Очистить">×</button>
+  </div>
+  <div class="group-title">Начало</div>
+  <a href="#slovar">01 · Словарик с нуля</a>
+  <a href="#setup">02 · Подготовка (один раз)</a>
+  <div class="group-title">Среды</div>
+  <a href="#sredy">03 · Где писать код с ИИ</a>
+  <div class="group-title">Управление</div>
+  <a href="#upravlenie">04 · Команды и режимы</a>
+  <div class="group-title">Расширения</div>
+  <a href="#skilly">05 · Скиллы и плагины</a>
+  <a href="#dizayn">06 · Дизайн с ИИ</a>
+  <div class="group-title">Приёмы</div>
+  <a href="#promty">07 · Промпты и хитрости</a>
+  <a href="#arhitektura">★ 8 правил архитектуры</a>
+  <a href="#bezopasnost">08 · Безопасность</a>
+  <div class="group-title">Итог</div>
+  <a href="#shpargalka">09 · Шпаргалка</a>
+  <a href="#loop">11 · Loop-инжиниринг</a>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="tag">разбор канала · claude dev (вайб-кодинг) + Loop-инжиниринг</div>
+    <h1>Вайбкодинг с нуля: что это и как этим пользоваться</h1>
+    <p class="lead">Разбор практических постов канала простым языком — для человека, который вообще не разбирается в ИИ. Сначала словарик, потом каждый инструмент, скилл и приём: что это, зачем и как установить. В конце — отдельный пошаговый раздел про Loop-инжиниринг.</p>
+    <div class="meta">
+      <span>🟠 Без рекламы и новостей — только польза</span>
+      <span>📱 Открывается на телефоне и компьютере</span>
+      <span>🧩 ~25 разобранных постов + Loop по шагам</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HOME — CARD GRID ================= -->
+<div class="wrap">
+<section class="home" aria-label="Разделы гайда">
+  <h2 class="home-title">Разделы гайда</h2>
+  <p class="home-sub">Кликни по карточке, чтобы перейти к разделу. Всего 11 разделов: 10 из основного гайда плюс отдельный пошаговый Loop-инжиниринг.</p>
+  <div class="home-grid">
+
+    <a class="home-card" href="#slovar">
+      <span class="hc-num">01</span>
+      <h3 class="hc-title">Словарик с нуля</h3>
+      <p class="hc-desc">12 слов, без которых ничего не понятно: промпт, агент, токен, MCP.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+    <a class="home-card" href="#setup">
+      <span class="hc-num">02</span>
+      <h3 class="hc-title">Подготовка</h3>
+      <p class="hc-desc">Базовая настройка, которую делаешь один раз: Node.js, терминал, среда.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+    <a class="home-card" href="#sredy">
+      <span class="hc-num">03</span>
+      <h3 class="hc-title">Среды: где писать код с ИИ</h3>
+      <p class="hc-desc">Claude Code, Codex, Cursor, VS Code Agents — где работать.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+    <a class="home-card" href="#upravlenie">
+      <span class="hc-num">04</span>
+      <h3 class="hc-title">Управление агентом</h3>
+      <p class="hc-desc">/goal, /loop, /fast, /usage, /side и режим auto mode.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+    <a class="home-card" href="#skilly">
+      <span class="hc-num">05</span>
+      <h3 class="hc-title">Скиллы и плагины</h3>
+      <p class="hc-desc">Hallmark, Morph, Codeburn, GBrain и другие — установка одной командой.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+    <a class="home-card" href="#dizayn">
+      <span class="hc-num">06</span>
+      <h3 class="hc-title">Дизайн с ИИ</h3>
+      <p class="hc-desc">Open Design: рисуем интерфейс прямо в диалоге, без потери замысла.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+    <a class="home-card" href="#promty">
+      <span class="hc-num">07</span>
+      <h3 class="hc-title">Приёмы и промпты</h3>
+      <p class="hc-desc">Журнал решений, «не борись с ошибкой», прогрев кеша, память агентов.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+    <a class="home-card" href="#arhitektura">
+      <span class="hc-num">★</span>
+      <h3 class="hc-title">8 правил архитектуры</h3>
+      <p class="hc-desc">Главное: как собрать из агентов слаженный «отдел», когда проект вырос.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+    <a class="home-card" href="#bezopasnost">
+      <span class="hc-num">08</span>
+      <h3 class="hc-title">Безопасность</h3>
+      <p class="hc-desc">Четыре привычки, чтобы не попасть: ключи, чужой код, расширения.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+    <a class="home-card" href="#shpargalka">
+      <span class="hc-num">09</span>
+      <h3 class="hc-title">Шпаргалка</h3>
+      <p class="hc-desc">С чего начать прямо сегодня — короткий маршрут для первого дня.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+    <a class="home-card" href="#loop">
+      <span class="hc-num alt">11</span>
+      <h3 class="hc-title">Loop-инжиниринг</h3>
+      <p class="hc-desc">Пошагово: задаёшь цель — цикл сам доводит до результата. Шаги 0–7.</p>
+      <span class="hc-arrow">→</span>
+    </a>
+
+  </div>
+</section>
+
+<main>
+
+  <p class="search-hint" id="searchHint" style="display:none"></p>
+  <div class="no-results" id="noResults">По запросу «<span id="nrQuery"></span>» ничего не нашлось. Попробуй другое слово — например «codex», «дизайн», «токены» или «память».</div>
+
+  <!-- ================= 01 СЛОВАРИК ================= -->
+  <section id="slovar">
+    <h2 class="sec"><span class="sec-num">01</span>Словарик: 12 слов, без которых ничего не понятно</h2>
+    <p class="sec-sub">Все посты канала написаны на жаргоне. Прочитай эту таблицу один раз — и дальше всё станет складываться в картинку. Возвращайся сюда, когда встретишь незнакомое слово.</p>
+
+    <div class="gloss">
+      <div class="row"><div class="term">Вайбкодинг<small>vibe-coding</small></div><div class="def">Создание программ не руками, а словами: ты на обычном языке описываешь, что нужно, а ИИ пишет за тебя код. Ты задаёшь «вайб» (замысел), ИИ — детали.</div></div>
+      <div class="row"><div class="term">Промпт<small>prompt</small></div><div class="def">Твой текстовый запрос к ИИ. «Сделай мне сайт-визитку с тёмной темой» — это промпт. Чем точнее опишешь, тем лучше результат.</div></div>
+      <div class="row"><div class="term">Агент<small>AI agent</small></div><div class="def">ИИ, который не просто отвечает текстом, а сам действует: открывает файлы, пишет и запускает код, ищет в интернете — шаг за шагом, пока не доведёт задачу до конца.</div></div>
+      <div class="row"><div class="term">Claude Code</div><div class="def">Программа-агент от Anthropic (создателей ИИ «Claude»). Запускается в терминале и сама пишет/правит код по твоим командам. Один из двух главных инструментов канала.</div></div>
+      <div class="row"><div class="term">Codex</div><div class="def">То же самое, но от OpenAI (создателей ChatGPT). Прямой конкурент Claude Code. Канал постоянно сравнивает эти два.</div></div>
+      <div class="row"><div class="term">Терминал<small>terminal / CLI</small></div><div class="def">Чёрное окно, где команды печатают текстом, а не кликают мышкой. На Mac — приложение «Терминал», на Windows — «PowerShell». Именно здесь живут Claude Code и Codex.</div></div>
+      <div class="row"><div class="term">Скилл<small>skill</small></div><div class="def">Мини-набор инструкций, который «доучивает» ИИ конкретному навыку — делать презентации, проверять код, писать научные статьи. Как отдельная суперспособность, которую можно докинуть.</div></div>
+      <div class="row"><div class="term">Плагин<small>plugin</small></div><div class="def">Упаковка из одного или нескольких скиллов и команд, которую ставят одной строчкой. Грубо говоря, «скилл» — деталь, «плагин» — коробка с деталями.</div></div>
+      <div class="row"><div class="term">MCP<small>Model Context Protocol</small></div><div class="def">Стандарт-«переходник», через который ИИ подключается к внешним сервисам — Gmail, Google Drive, базам данных — и может читать оттуда данные и выполнять действия.</div></div>
+      <div class="row"><div class="term">Токен<small>token</small></div><div class="def">Кусочек текста размером примерно со слово. ИИ считает работу в токенах: от них зависят и скорость, и лимиты, и цена. «Сжечь токены» = потратить лимит.</div></div>
+      <div class="row"><div class="term">GitHub / репозиторий<small>repo</small></div><div class="def">GitHub — сайт-хранилище кода. Репозиторий («репа») — папка одного проекта на нём. «Клонировать репу» = скачать этот проект себе на компьютер.</div></div>
+      <div class="row"><div class="term">npm / npx / Node.js</div><div class="def">Node.js — программа, которую ставят один раз. Внутри неё есть команды <code>npm</code> и <code>npx</code> — ими устанавливают и запускают почти все инструменты из этого гайда.</div></div>
+    </div>
+
+    <div class="note tip"><b>Главная мысль:</b> «вайбкодинг» = ты руководитель, ИИ-агент = исполнитель. Скиллы и плагины — это доп. навыки исполнителя. Промпт — твоё ТЗ. Дальше весь гайд только про это.</div>
+  </section>
+
+  <!-- ================= 02 SETUP ================= -->
+  <section id="setup">
+    <h2 class="sec"><span class="sec-num">02</span>Подготовка: что настроить один раз</h2>
+    <p class="sec-sub">Почти все инструменты ниже ставятся командами вроде <code>npx ...</code> или <code>/plugin ...</code>. Чтобы они работали, нужна минимальная база. Это делается один раз.</p>
+
+    <ol class="steps">
+      <li><b>Поставь Node.js.</b> Зайди на <a class="link" href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>, скачай версию с пометкой <b>LTS</b> и установи как обычную программу (далее-далее-готово). Это даёт тебе команды <code>npm</code> и <code>npx</code>.</li>
+      <li><b>Научись открывать терминал.</b> На Mac: Spotlight (⌘+Пробел) → набери «Терминал». На Windows: меню Пуск → «PowerShell». Команды из гайда вставляются именно сюда и запускаются клавишей Enter.</li>
+      <li><b>Поставь саму среду — Claude Code или Codex.</b> Это твой «ИИ-программист». Точные команды установки и вход в аккаунт смотри в официальной документации, чтобы не поймать устаревшую инструкцию:
+        <div style="margin-top:8px;font-size:14.5px">
+          • Claude Code → <a class="link" href="https://docs.claude.com" target="_blank" rel="noopener">docs.claude.com</a><br>
+          • OpenAI Codex → <a class="link" href="https://developers.openai.com/codex" target="_blank" rel="noopener">developers.openai.com/codex</a>
+        </div>
+      </li>
+    </ol>
+
+    <div class="note"><b>Важно про деньги и доступ.</b> Claude Code и Codex — платные (нужна подписка соответствующего сервиса). Многие сервисы ИИ к тому же не работают с российских IP напрямую — канал сам про это писал. Это не часть гайда, просто имей в виду перед оплатой.</div>
+    <div class="note tip"><b>Как читать команды.</b> Если видишь строчку в тёмном блоке — это команда. Жми «копировать», вставляй в терминал (или прямо в чат с агентом, если это команда вида <code>/что-то</code>), жми Enter. Строки, начинающиеся с <span style="font-family:monospace">#</span> — это пояснения, их вставлять не надо.</div>
+  </section>
+
+  <!-- ================= 03 СРЕДЫ ================= -->
+  <section id="sredy">
+    <h2 class="sec"><span class="sec-num">03</span>Среды: где вообще писать код с ИИ</h2>
+    <p class="sec-sub">Сначала выбираешь «рабочий стол» — программу, внутри которой будет трудиться ИИ-агент. Канал обсуждает в основном четыре варианта.</p>
+
+    <div class="card">
+      <div class="head"><span class="chip">база</span><h3 class="t">Claude Code и Codex — два главных агента</h3></div>
+      <p>Это две конкурирующие программы-агента, которые живут в терминале. Ты пишешь задачу словами — агент сам читает твои файлы, пишет код, запускает его, исправляет ошибки. Claude Code — от Anthropic, Codex — от OpenAI. По сути делают одно и то же; канал постоянно сравнивает, кто сейчас лучше и дешевле. Для старта достаточно выбрать любой и поставить по инструкции из раздела 02.</p>
+      <div class="note tip">Новичку проще начать с одного инструмента, освоить его, и только потом смотреть в сторону второго. Не пытайся учить оба сразу.</div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">IDE</span><h3 class="t">Cursor + модель Composer 2.5</h3></div>
+      <p>Cursor — это редактор кода (программа с окошком, а не голый терминал), заточенный под ИИ. В нём есть собственная встроенная модель <b>Composer 2.5</b>. По словам канала, она пишет код примерно на уровне топовых моделей, но работает заметно быстрее, и её «учили на её же ошибках». Удобно тем, кто боится чёрного окна терминала и хочет видеть файлы глазами.</p>
+      <p class="label">как попробовать</p>
+      <p>Скачать редактор с официального сайта и выбрать модель Composer внутри него.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/263" target="_blank" rel="noopener">пост #263</a> · <a href="https://cursor.com/download" target="_blank" rel="noopener">cursor.com/download</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">IDE</span><h3 class="t">Окно Agents в VS Code</h3></div>
+      <p>VS Code — бесплатный популярный редактор кода от Microsoft. В него добавили отдельную панель <b>Agents</b>: из одного окна можно запускать несколько ИI-агентов сразу, на разных проектах и даже на разных компьютерах. Видно, что сейчас выполняется, что ждёт твоего ответа, а что готово. Плюс встроенный предпросмотр сайтов в браузере и просмотр изменений в коде.</p>
+      <p class="label">зачем новичку</p>
+      <p>Пока — почти незачем: это для тех, кто гоняет много задач параллельно. Но полезно знать, что VS Code потихоньку превращается в полноценный «пульт управления» агентами.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/253" target="_blank" rel="noopener">пост #253</a></div>
+    </div>
+  </section>
+
+  <!-- ================= 04 УПРАВЛЕНИЕ ================= -->
+  <section id="upravlenie">
+    <h2 class="sec"><span class="sec-num">04</span>Управление агентом: команды и режимы</h2>
+    <p class="sec-sub">Когда среда стоит, агентом нужно уметь рулить. Это делается короткими командами, которые начинаются со слэша <code>/</code> и пишутся прямо в чат с агентом. Вот самые полезные.</p>
+
+    <div class="card">
+      <div class="head"><span class="chip">Claude Code</span><h3 class="t">/goal, /loop, /schedule — заставить ИИ работать до результата</h3></div>
+      <p>Обычно агент сделал шаг и остановился, ждёт тебя. Эти команды снимают «няньканье»: ты задаёшь условие финиша, и агент крутится сам, пока не добьётся его.</p>
+      <p class="label">/goal — работать до выполнения условия</p>
+      <div class="code"><button class="copy">копировать</button>/goal все тесты в папке test проходят и проверка кода чистая</div>
+      <p style="font-size:15px;color:var(--ink-soft)">Агент сам проверяет: условие выполнено? Нет — продолжает. Да — выдаёт «Goal achieved».</p>
+      <p class="label">другие команды того же семейства</p>
+      <ul class="clean">
+        <li><code>/loop</code> — гонять задачу по кругу (удобно для чистки и переделки кода).</li>
+        <li><code>/schedule</code> — запускать по расписанию (например, ночные прогоны проверок).</li>
+        <li><b>auto mode</b> — режим «не спрашивай меня на каждом шаге». Включается через <code>Shift + Tab</code> в терминале.</li>
+      </ul>
+      <div class="note">Это мощно, но и рискованно: агент в авто-режиме жжёт токены и сам меняет файлы. Новичку лучше сначала смотреть, что он делает, и только потом отпускать в автономку.</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/210" target="_blank" rel="noopener">пост #210</a> · <a href="https://code.claude.com/docs/en/goal" target="_blank" rel="noopener">документация /goal</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">Claude Code</span><h3 class="t">Agent view — список всех задач на одном экране</h3></div>
+      <p>Когда у тебя несколько агентских сессий, легко запутаться. <b>Agent view</b> показывает их все в одном списке: что выполняется, что ждёт ответа, что завершено. Ответить агенту можно прямо из списка, не открывая каждую сессию. Включать ничего не надо — это встроенная функция.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/206" target="_blank" rel="noopener">пост #206</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">Claude Code</span><h3 class="t">Fast mode (/fast) — то же качество, но быстрее</h3></div>
+      <p>Команда <code>/fast</code> включает «быстрый режим»: ответы приходят примерно в 2,5 раза быстрее при том же качестве. Расплата — каждый токен дороже, то есть лимит тает быстрее. Полезно, когда ждать лень, а лимита не жалко.</p>
+      <div class="code"><button class="copy">копировать</button>/fast</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/266" target="_blank" rel="noopener">пост #266</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">Claude Code · скоро</span><h3 class="t">/usage — кто съедает твои токены</h3></div>
+      <p>Анонсированная команда: в будущей версии Claude Code можно будет ввести <code>/usage</code> и увидеть разбивку — какие именно скиллы, агенты, MCP-компоненты и плагины расходуют токены. Сначала в терминале, потом в десктопной версии.</p>
+      <div class="code"><button class="copy">копировать</button>/usage</div>
+      <p style="font-size:15px;color:var(--ink-soft)">Зачем новичку: каждый поставленный скилл «откусывает» часть контекста и лимита. <code>/usage</code> покажет, что зря висит и тормозит агента. По сути встроенный аналог дашборда Codeburn (см. раздел 05).</p>
+      <div class="note tip"><b>Совет на будущее (правило №3 — карта зависимостей):</b> когда наставишь много скиллов, заведи привычку раз в неделю смотреть <code>/usage</code> и сносить то, чем не пользуешься. Меньше лишнего в контексте — агент быстрее и точнее.</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/271" target="_blank" rel="noopener">пост #271</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">Codex</span><h3 class="t">/side и хоткеи — несколько задач параллельно</h3></div>
+      <p>В Codex не обязательно сидеть в одном диалоге. Команда <code>/side</code> создаёт отдельную веточку от текущего разговора — задать уточняющий вопрос, не засоряя основной контекст. Плюс можно назначить горячую клавишу, чтобы вызывать окно Codex в одно нажатие и быстро кидать новые задачи.</p>
+      <div class="code"><button class="copy">копировать</button>/side</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/209" target="_blank" rel="noopener">пост #209</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">Codex · фикс</span><h3 class="t">Лечим вечный «Reconnecting… 1/5» в Codex</h3></div>
+      <p>Если Codex постоянно пишет «Reconnecting…» и теряет связь, помогает отключение технологии WebSocket. Нужно открыть (или создать) файл настроек <code>~/.codex/config.toml</code> и вставить туда такой текст:</p>
+      <div class="code"><button class="copy">копировать</button>model_provider = "chatgpt_http"
+
+[model_providers.chatgpt_http]
+name = "ChatGPT HTTP"
+base_url = "https://chatgpt.com/backend-api/codex"
+wire_api = "responses"
+requires_openai_auth = true
+supports_websockets = false</div>
+      <p style="font-size:15px;color:var(--ink-soft)">После этого Codex работает через обычный HTTP — реконнекты пропадают. Минус: первый ответ может приходить чуть медленнее. Если сеть и так стабильная — лучше не трогать.</p>
+      <div class="note tip"><b>Что за <code>~/.codex/</code>?</b> Это скрытая папка настроек Codex в твоей домашней директории. Сам файл можно открыть любым текстовым редактором; формат <code>.toml</code> — просто текст с настройками.</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/277" target="_blank" rel="noopener">пост #277</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">Codex · ресурс ★</span><h3 class="t">Сборник 50+ готовых сценариев для Codex</h3></div>
+      <p>OpenAI собрала официальную библиотеку из 50+ рабочих сценариев (воркфлоу), разбитых по категориям — от разбора почты до полной автоматизации браузера. Это, пожалуй, лучшая отправная точка для новичка: не надо выдумывать, что поручить агенту, — бери готовое.</p>
+      <p class="label">что в каждом сценарии</p>
+      <ul class="clean">
+        <li>для кого подойдёт и какие нужны скиллы/плагины;</li>
+        <li><b>готовый промпт</b>, который можно сразу скопировать;</li>
+        <li>пошаговая инструкция, как повторить автоматизацию у себя.</li>
+      </ul>
+      <p class="label">где смотреть</p>
+      <p>Каталог на сайте OpenAI: <a class="link" href="https://developers.openai.com/codex/use-cases" target="_blank" rel="noopener">developers.openai.com/codex/use-cases</a></p>
+      <div class="note tip"><b>Как использовать с пользой (правило №5 — первоисточник вместо пересказа):</b> бери промпт прямо из каталога-первоисточника и подставляй свои данные, а не пересказывай его по памяти. Так меньше шансов, что агент поймёт задачу криво.</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/269" target="_blank" rel="noopener">пост #269</a></div>
+    </div>
+  </section>
+
+  <!-- ================= 05 СКИЛЛЫ ================= -->
+  <section id="skilly">
+    <h2 class="sec"><span class="sec-num">05</span>Скиллы и плагины: новые способности для ИИ</h2>
+    <p class="sec-sub">Самая «вкусная» часть канала. Скилл или плагин ставится одной командой и доучивает агента чему-то конкретному. Ниже — все, что упоминал канал, с инструкцией по установке.</p>
+
+    <div class="note"><b>Прочитай перед установкой.</b> Все ссылки и команды ниже — это то, что <i>опубликовал канал</i>. Чужой скилл — это чужой код, который получает доступ к твоим файлам. Перед установкой убедись, что репозиторий настоящий и живой (см. раздел «Безопасность»). Названия моделей и репозиториев привожу как в постах — проверяй актуальность сам.</div>
+
+    <div class="card">
+      <div class="head"><span class="chip">оптимизация</span><h3 class="t">codex-complexity-optimizer — ускоряет твой код</h3></div>
+      <p>Скилл, которым поделился сооснователь OpenAI Грег Брокман. Он сканирует проект и находит места, где код тормозит: тяжёлые циклы, повторные вычисления, медленные участки. Показывает оценку «до/после», уровень риска и безопасные предложения по ускорению — по умолчанию только отчётом, ничего не ломая.</p>
+      <p class="label">установка одной командой</p>
+      <div class="code"><button class="copy">копировать</button>npx --yes codex-complexity-optimizer</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/250" target="_blank" rel="noopener">пост #250</a> · репозиторий: Kappaemme-git/codex-complexity-optimizer</div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">дизайн · лендинги</span><h3 class="t">Hallmark — генерирует интерфейсы и сайты</h3></div>
+      <p>Дизайн-скилл с открытым кодом, который сам собирает аккуратные интерфейсы и лендинги. Работает в Claude Code, Cursor и Codex. Внутри 4 команды: <b>Build</b> (задаёт 3 вопроса и собирает сайт), <b>Study</b> (берёт скриншот/сайт и вытаскивает из него стиль), <b>Redesign</b> (пересобирает сайт, сохранив контент и бренд), <b>Audit</b> (проверяет, не выглядит ли результат как «сгенерировано ИИ»).</p>
+      <p class="label">установка</p>
+      <div class="code"><button class="copy">копировать</button>npx skills add nutlope/hallmark</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/267" target="_blank" rel="noopener">пост #267</a> · репозиторий: Nutlope/hallmark</div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">наука</span><h3 class="t">academic-research-skills — пишет научные статьи</h3></div>
+      <p>Набор из 30+ агентов, которые ведут работу от сырой идеи до готовой к публикации статьи: ищут источники (arXiv, Semantic Scholar), пишут раздел за разделом, проверяют каждую ссылку, устраивают «рецензию» от 5 ролей (включая «адвоката дьявола») и экспортируют в форматы APA, IEEE, MLA и др. Ставится в две команды:</p>
+      <p class="label">установка</p>
+      <div class="code"><button class="copy">копировать</button><span class="cmt"># 1) добавляем «магазин» плагинов</span>
+/plugin marketplace add Imbad0202/academic-research-skills
+
+<span class="cmt"># 2) ставим сам плагин</span>
+/plugin install academic-research-skills</div>
+      <div class="note tip"><b>Что такое <code>/plugin marketplace add</code>?</b> Первая команда подключает источник (как добавить новый магазин приложений), вторая — устанавливает из него нужный плагин.</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/283" target="_blank" rel="noopener">пост #283</a> · репозиторий: Imbad0202/academic-research-skills</div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">подборка 3-в-1</span><h3 class="t">review-claudemd · frontend-slides · deep-research</h3></div>
+      <p>Канал выложил тройку полезных скиллов одним постом:</p>
+      <ul class="clean">
+        <li><b>review-claudemd</b> — анализирует твои прошлые диалоги с агентом и подсказывает, что добавить в файл настроек, чтобы он работал лучше.</li>
+        <li><b>frontend-slides</b> — делает HTML-презентации с анимацией (из PowerPoint или с нуля).</li>
+        <li><b>deep-research</b> — запускает несколько агентов параллельно, чтобы они вместе исследовали тему и свели результат.</li>
+      </ul>
+      <div class="note tip"><b>Что за «файл настроек» (CLAUDE.md)?</b> Это текстовый файл в проекте, куда ты записываешь постоянные правила для агента («всегда пиши комментарии по-русски», «не трогай папку X»). Агент читает его в начале и держит в голове.</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/272" target="_blank" rel="noopener">пост #272</a> · репозитории: BehiSecc/awesome-claude-skills, zarazhangrui/frontend-slides, feiskyer/claude-code-settings</div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">агенты</span><h3 class="t">agents-best-practices — помогает делать своих ботов</h3></div>
+      <p>Скилл, который помогает грамотно «вайбкодить» собственных ИИ-агентов и ботов по лучшим практикам (автор опирался на устройство самих Claude Code и Codex). Идея: чтобы твой свежесозданный агент работал без грубых ошибок.</p>
+      <p class="label">где взять</p>
+      <p>Репозиторий на GitHub: <b>DenisSergeevitch/agents-best-practices</b>.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/252" target="_blank" rel="noopener">пост #252</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">память</span><h3 class="t">GBrain — долговременная память для агента</h3></div>
+      <p>Бесплатный проект (выложил глава Y Combinator Гарри Тан), который даёт агенту «память»: он не забывает контекст между сессиями. Система сама связывает заметки, письма, ссылки, записи встреч. Работает через 34 скилла, которые включаются автоматически в зависимости от задачи.</p>
+      <p class="label">где взять</p>
+      <p>Репозиторий: <b>garrytan/gbrain</b>.</p>
+      <div class="note">Зачем это нужно: по умолчанию агент забывает всё, как закроешь диалог. «Память» решает классическую боль длинных проектов. Но это уже не для самого первого дня.</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/254" target="_blank" rel="noopener">пост #254</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">данные</span><h3 class="t">browser-to-api — превращает любой сайт в API</h3></div>
+      <p>Скилл, который смотрит, как сайт обменивается данными, и создаёт по этому «инструкцию для программ» (OpenAPI-спецификацию). На демо Codex одним запросом сделал готовый клиент к сайту бронирования столиков. Это уже продвинутая штука для тех, кто хочет автоматически тянуть данные с сайтов.</p>
+      <p class="label">где взять</p>
+      <p>Скилл <code>/browser-to-api</code> от browserbase на skills.sh.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/237" target="_blank" rel="noopener">пост #237</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">юристам</span><h3 class="t">Claude for Legal — 60+ юридических агентов</h3></div>
+      <p>Бесплатный набор от Anthropic: больше 60 агентов под юридические задачи — читают и проверяют контракты, пишут претензии, следят за сроками договоров. Подключается к Google Drive, DocuSign и др. через MCP. Ставится в Claude Cowork, Claude Code или через API.</p>
+      <p class="label">где взять</p>
+      <p>Официальный репозиторий: <b>anthropics/claude-for-legal</b>.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/228" target="_blank" rel="noopener">пост #228</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">ассистент</span><h3 class="t">OpenHuman — личный ассистент на компьютере</h3></div>
+      <p>Десктопный ИИ-ассистент с GitHub, на который можно скинуть рутину за ПК. Умеет говорить, подключается к созвонам как секретарь, помнит твой контекст, интегрируется с Gmail, Notion, Slack и др. Данные хранятся на твоём ПК в зашифрованном виде; можно запускать на локальных моделях.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/218" target="_blank" rel="noopener">пост #218</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">продвинуто</span><h3 class="t">Песочница и приватные MCP для Claude Code</h3></div>
+      <p>Для тех, кому важна безопасность: агента можно запускать в «песочнице» (изолированной среде, где он не навредит остальной системе) и подключать к своим приватным MCP-серверам. Песочницу можно держать на своей инфраструктуре или у провайдеров (Cloudflare, Vercel и др.). Для старта канал советует скилл <b>claude-api</b> из официального репозитория <b>anthropics/skills</b>.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/268" target="_blank" rel="noopener">пост #268</a></div>
+    </div>
+
+    <div style="margin:34px 0 22px">
+      <h3 style="font-family:'Unbounded',sans-serif;font-weight:600;font-size:21px;margin:0 0 4px">🆕 Свежая подборка: 4 плагина для Claude Code</h3>
+      <p style="color:var(--ink-soft);margin:0;font-size:15.5px">Отдельный пост канала с четырьмя инструментами под Claude Code. Особенно полезны новичку первые два.</p>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">страховка</span><h3 class="t">codex-plugin-cc — Codex внутри Claude Code</h3></div>
+      <p>Плагин, который даёт использовать модель Codex (от OpenAI) прямо внутри Claude Code. Зачем это нужно: если у Claude закончился лимит или конкретная задача ему не даётся, можно переключиться на «чужую» модель, не выходя из привычного инструмента. По сути — запасной вариант и второе мнение в одном окне.</p>
+      <p class="label">где взять</p>
+      <p>Официальный репозиторий: <b>openai/codex-plugin-cc</b>.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/289" target="_blank" rel="noopener">пост #289</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">для новичка ★</span><h3 class="t">Skills от Matt Pocock — /grill-me и /handoff</h3></div>
+      <p>Набор скиллов от опытного разработчика. Два самых ценных:</p>
+      <p class="label">/grill-me — ИИ сначала допрашивает тебя</p>
+      <p>Прежде чем что-то делать, Claude задаёт тебе точные уточняющие вопросы по всем веткам решения — пока вы оба не поймёте, что именно нужно построить. Для новичка это спасение: убирает главную боль «ИИ сделал не то, потому что я плохо объяснил».</p>
+      <div class="code"><button class="copy">копировать</button>/grill-me</div>
+      <p class="label">/handoff — передать задачу без потери смысла</p>
+      <p>Сжимает текущий разросшийся диалог в компактный документ, чтобы продолжить работу в новой сессии или передать её другому агенту. Полезно, когда чат раздулся и ИИ начинает терять нить.</p>
+      <div class="code"><button class="copy">копировать</button>/handoff</div>
+      <p class="label">где взять</p>
+      <p>Репозиторий: <b>mattpocock/skills</b>.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/289" target="_blank" rel="noopener">пост #289</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">скорость</span><h3 class="t">Morph — ускоряет рутинное редактирование</h3></div>
+      <p>Ускоряет механическую работу агента: редактирование файлов примерно в 8 раз, поиск по коду — на ~28%. Грубо говоря, экономит и время, и токены на рутине, где ИИ просто перекладывает и правит текст, а не «думает».</p>
+      <p class="label">где взять</p>
+      <p>Документация: <a class="link" href="https://docs.morphllm.com/introduction" target="_blank" rel="noopener">docs.morphllm.com</a></p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/289" target="_blank" rel="noopener">пост #289</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">контроль трат</span><h3 class="t">Codeburn — дашборд расхода токенов</h3></div>
+      <p>Наглядная панель, которая показывает, куда утекают твои токены (а значит — деньги и лимиты), и даёт готовые рекомендации, что подкрутить. Хорошо дополняет встроенную команду <code>/usage</code>, про которую канал писал отдельно.</p>
+      <p class="label">где взять</p>
+      <p>Репозиторий: <b>getagentseal/codeburn</b>.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/289" target="_blank" rel="noopener">пост #289</a></div>
+    </div>
+  </section>
+
+  <!-- ================= 06 ДИЗАЙН ================= -->
+  <section id="dizayn">
+    <h2 class="sec"><span class="sec-num">06</span>Дизайн с ИИ</h2>
+    <p class="sec-sub">Отдельно про то, как улучшать внешний вид того, что делаешь. Помимо Hallmark (см. выше), канал разбирал один интересный подход.</p>
+
+    <div class="card">
+      <div class="head"><span class="chip">Codex · дизайн</span><h3 class="t">Open Design — рисуем интерфейс прямо в диалоге</h3></div>
+      <p>Главная боль «вайб-дизайна» — не нарисовать один экран, а сохранить единый замысел, когда продукт постоянно меняется. Open Design даёт агенту визуальное полотно (канву), с которым он работает, а не только текст. Процесс дизайна превращается в разговор: попросил создать экран → поправил макет → попросил превратить в код или анимацию.</p>
+      <p class="label">шаг 1 — попросить Codex развернуть проект</p>
+      <div class="code"><button class="copy">копировать</button>Помоги развернуть локально и запустить Open Design внутри Codex:
+https://github.com/nexu-io/open-design</div>
+      <p style="font-size:15px;color:var(--ink-soft)">Codex сам скачает проект, поставит зависимости и откроет приложение во встроенном браузере.</p>
+      <p class="label">шаг 2 и 3 — описать и итерировать</p>
+      <p>Дальше просто пишешь в чат, что нужно спроектировать, кидаешь референсы или выбираешь шаблон — и продолжаешь уточнять, пока не понравится.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/259" target="_blank" rel="noopener">посты #259–261</a> · репозиторий: nexu-io/open-design</div>
+    </div>
+  </section>
+
+  <!-- ================= 07 ПРОМПТЫ ================= -->
+  <section id="promty">
+    <h2 class="sec"><span class="sec-num">07</span>Приёмы и промпты: улучшаем результат без установки</h2>
+    <p class="sec-sub">Самое доступное для новичка: эти штуки ничего не ставят, ты просто иначе формулируешь запрос — и качество растёт.</p>
+
+    <div class="card">
+      <div class="head"><span class="chip">промпт</span><h3 class="t">Веди «журнал решений» (приём от Anthropic)</h3></div>
+      <p>Как бы подробно ты ни описал задачу, у агента по ходу всё равно возникают развилки. Этот промпт просит его не молча решать за тебя, а вести файл-журнал: какие решения он принял, что изменил, на какие компромиссы пошёл. Ты остаёшься в курсе.</p>
+      <div class="code"><button class="copy">копировать</button>Реализуй задачу и параллельно веди файл implementation-notes
+с заметками: какие решения пришлось принять (которых не было
+в задании), что менял, на какие компромиссы пошёл и что мне
+важно знать.</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/262" target="_blank" rel="noopener">пост #262</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">приём</span><h3 class="t">«Не борись с ошибкой» — выход из тупика</h3></div>
+      <p>Когда агент упирается в одну и ту же ошибку и начинает биться головой об стену, помогает добавить в файл правил (<code>Agents.md</code> у Codex или <code>CLAUDE.md</code> у Claude Code) такое правило:</p>
+      <div class="code"><button class="copy">копировать</button>Не борись с ошибками! Каждый раз, когда сталкиваешься
+с одной и той же ошибкой дважды — поищи в интернете
+3–5 способов её исправить, выбери лучший и реализуй его.</div>
+      <p style="font-size:15px;color:var(--ink-soft)">Автор приёма уверяет, что так даже «средняя» модель перестаёт зацикливаться и проходит сложные задачи. Бонус: меньше расход лимита.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/233" target="_blank" rel="noopener">пост #233</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">для API</span><h3 class="t">Прогрев кеша — чтобы длинные промпты отвечали быстрее</h3></div>
+      <p>Более техничный приём (актуален, если работаешь через API, а не через готовое приложение). Если у тебя очень длинная общая инструкция, отправь её <b>заранее</b>, отдельно от вопроса пользователя. ИИ запомнит её в «кеш», но отвечать не начнёт. Когда придёт реальный вопрос — он попадёт в уже «прогретый» кеш и ответ начнётся быстрее.</p>
+      <div class="note tip">Для новичка это пока «на будущее»: API — это способ встраивать ИИ в свои программы. Если ты работаешь в Claude Code/Codex или в чате — тебе это не нужно.</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/236" target="_blank" rel="noopener">пост #236</a></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">инсайт</span><h3 class="t">Три приёма памяти агентов (исследование Tencent)</h3></div>
+      <p>Команда Tencent полгода решала проблему: агенты теряют нить в длинных диалогах. Их выводы полезно понимать, даже если сам ничего не настраиваешь:</p>
+      <ul class="clean">
+        <li><b>Сжатие старого контекста</b> прямо во время работы снизило расход токенов на 61%.</li>
+        <li><b>Карта задач</b> (наглядная схема шагов) резко уменьшила шанс, что агент потеряется в процессе из 30+ шагов.</li>
+        <li><b>Отдельная память для «личности»</b> агента подняла стабильность его поведения с 48% до 76%.</li>
+      </ul>
+      <p style="font-size:15px;color:var(--ink-soft)">Вывод для тебя: давай агенту понятный план по шагам и не вали всё в один бесконечный диалог — разбивай большие задачи.</p>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/239" target="_blank" rel="noopener">посты #239–241</a></div>
+    </div>
+  </section>
+
+  <!-- ================= ⭑ АРХИТЕКТУРА ================= -->
+  <section id="arhitektura">
+    <h2 class="sec"><span class="sec-num">⭑</span>Главное: 8 правил, как строить систему из агентов</h2>
+    <p class="sec-sub">Это самый важный материал в документе. Когда ты вырастешь из одной задачи в настоящий проект, один «универсальный» агент перестаёт справляться. Вот как профессионалы собирают из нескольких агентов слаженный «отдел». Перечитывай это по мере роста.</p>
+
+    <div class="card important-wrap">
+      <span class="badge">★ важно · сохрани и возвращайся</span>
+
+      <div class="rule">
+        <div class="n">1</div>
+        <div class="body">
+          <h4>Дроби систему на узкие роли</h4>
+          <p>Один агент «на всё» — это длинный контекст, размытые цели, выдумки и невозможность понять, на каком шаге всё сломалось.</p>
+          <p><b>Решение:</b> собери «отдел». Один собирает данные, второй чистит, третий проверяет. Шесть простых узких агентов работают лучше одного комбайна: у каждого короткий контекст, меньше поводов наврать, и сразу видно, где сбой.</p>
+        </div>
+      </div>
+
+      <div class="rule">
+        <div class="n">2</div>
+        <div class="body">
+          <h4>Стадии и зависимости: следующий стартует только после предыдущего</h4>
+          <p>Агенты идут чёткими этапами. Второй не начинает, пока первый не сдал результат — иначе ему просто не с чем работать.</p>
+          <p>Пример: сначала разбор аудитории, потом стратегия на её основе. Запустишь стратега раньше — он насочиняет из воздуха. В инструкции каждого агента явно пропиши: кого ждать, что получить, что отдать дальше.</p>
+        </div>
+      </div>
+
+      <div class="rule">
+        <div class="n">3</div>
+        <div class="body">
+          <h4>Карта зависимостей: что перегонять, а что не трогать</h4>
+          <p>Когда агентов больше пяти, нужна карта — кто на чьих результатах построен. Поправил отчёт в начале — сразу ясно, что три агента ниже надо перезапустить, а остальные двадцать не трогать.</p>
+          <p>Без карты любая мелочь превращается в перезапуск всей системы — сожжённые токены и часы простоя.</p>
+        </div>
+      </div>
+
+      <div class="rule">
+        <div class="n">4</div>
+        <div class="body">
+          <h4>Единый источник правды для всех агентов</h4>
+          <p>Частая дыра: одни и те же цифры зашиты в промпты пяти агентов. Поменял в одном — забыл в четырёх, и система спорит сама с собой.</p>
+          <p><b>Лечение:</b> один файл со всеми фактами (цены, даты, имена, политика). Каждый агент читает его первым делом. Правишь только в одной точке. И не смешивай с инструкциями: в Claude Code для правил работы есть <code>CLAUDE.md</code> («как работать»), а файл фактов — это <b>только данные</b>.</p>
+        </div>
+      </div>
+
+      <div class="rule">
+        <div class="n">5</div>
+        <div class="body">
+          <h4>Передавай первоисточник, а не пересказ</h4>
+          <p>Когда первый пересказывает второму, второй третьему — смысл размазывается на каждой передаче, и на выходе совсем не то.</p>
+          <p>Агенты должны передавать сырьё: точные цифры, цитаты, конкретику. Если агент пишет «клиенты хотят дешевле», но не приложил источник — верить нельзя, и следующий должен иметь возможность перепроверить.</p>
+        </div>
+      </div>
+
+      <div class="rule">
+        <div class="n">6</div>
+        <div class="body">
+          <h4>Двойной контроль: самопроверка + отдельный ревьюер</h4>
+          <p>Сам себя агент адекватно не проверит — он же это и написал, ему «и так норм». Поэтому два слоя:</p>
+          <p><b>Самопроверка</b> — агент перед сдачей сверяет факты и логику с черновиком. <b>Внешний ревьюер</b> — отдельный агент, который не писал текст, смотрит свежим взглядом и ловит пропущенное. Без этого ошибки копятся тихо и всплывают уже у конечного пользователя.</p>
+        </div>
+      </div>
+
+      <div class="rule">
+        <div class="n">7</div>
+        <div class="body">
+          <h4>Память системы: инсайты отдельно, твои решения отдельно</h4>
+          <p>Нормальная система помнит две разные вещи. <b>Инсайты агентов</b> — что уже выяснили из анализа (отдельная подсистема сама дописывает выводы и подтягивает их при следующих запусках). <b>Твои решения руководителя</b> — «это убираем», «это направление отбросили» — отдельный лог, не смешанный с данными.</p>
+          <p>Без этого каждый запуск начинается с нуля: система переспрашивает одно и то же и заново исследует уже разобранное.</p>
+        </div>
+      </div>
+
+      <div class="rule">
+        <div class="n">8</div>
+        <div class="body">
+          <h4>Человек на критических чекпоинтах</h4>
+          <p>Полная автономия «от и до» — миф и способ потом долго разгребать последствия. Оставляй точки, где ты смотришь на промежуточный результат и подтверждаешь, прежде чем система идёт дальше.</p>
+          <p>Чекпоинты ставь там, где цена ошибки высокая: перед публикацией, перед отправкой клиенту, перед тратой бюджета.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="note tip" style="margin-top:18px"><b>Для новичка простыми словами:</b> относись к агентам как к команде сотрудников. Узкие роли, понятная очередь задач, один общий «справочник фактов», передача фактов а не слухов, проверяющий со стороны, и ты сам — на ключевых точках. Эти же принципы я буду подсвечивать тебе в работе (см. ниже).</div>
+    <div class="src">📍 Источник: <a href="https://t.me/claudedevolper" target="_blank" rel="noopener">канал @claudedevolper</a></div>
+  </section>
+
+  <!-- ================= 08 БЕЗОПАСНОСТЬ ================= -->
+  <section id="bezopasnost">
+    <h2 class="sec"><span class="sec-num">08</span>Безопасность: обязательно к прочтению</h2>
+    <p class="sec-sub">Раз ты теперь будешь ставить чужие скиллы и плагины, прими эти правила сразу. Канал посвятил этому отдельный пост — и не зря.</p>
+
+    <div class="card">
+      <div class="head"><span class="chip">правила</span><h3 class="t">Четыре привычки, чтобы не попасть</h3></div>
+      <ul class="clean">
+        <li><b>Не храни ключи и пароли прямо в коде.</b> Даже в «приватном» проекте. Приватное сегодня — взломанное завтра; боты сканируют новые загрузки на GitHub постоянно.</li>
+        <li><b>Чужой плагин = чужой код в твоей системе.</b> Перед установкой посмотри, кто автор, сколько у проекта установок и звёзд на GitHub, живой ли он. Не ставь что попало по первой ссылке.</li>
+        <li><b>Если где-то «засветил» ключ или токен</b> (в чате с агентом или в коде) — считай его слитым. Поменяй, не ленись.</li>
+        <li><b>Расширения для редакторов</b> (VS Code и т.п.) тоже бывают заражены — канал приводил случай кражи данных через поддельный плагин. Ставь только из проверенных источников.</li>
+      </ul>
+      <div class="note"><b>Главный принцип новичка:</b> сначала пробуй на «черновом» проекте, где не жалко ничего сломать или потерять. Реальные данные и деньги подключай только когда разобрался.</div>
+      <div class="src">📍 Источник: <a href="https://t.me/claudedevolper/287" target="_blank" rel="noopener">пост #287</a></div>
+    </div>
+  </section>
+
+  <!-- ================= 09 ШПАРГАЛКА ================= -->
+  <section id="shpargalka">
+    <h2 class="sec"><span class="sec-num">09</span>Шпаргалка: с чего начать прямо сегодня</h2>
+    <p class="sec-sub">Если глаза разбежались — вот короткий маршрут для самого первого дня.</p>
+    <ol class="steps">
+      <li>Поставь <b>Node.js</b> (раздел 02) и научись открывать терминал.</li>
+      <li>Выбери <b>одну</b> среду — Claude Code <i>или</i> Codex — и поставь её по официальной инструкции.</li>
+      <li>Дай агенту простую задачку (например «сделай страничку-визитку») и просто посмотри, как он работает. Не в авто-режиме.</li>
+      <li>Освой 2–3 команды: <code>/goal</code>, <code>/fast</code>, и приём «веди журнал решений» из раздела 07. Очень полезен <code>/grill-me</code> — пусть ИИ сам задаёт тебе вопросы перед работой.</li>
+      <li>Когда освоишься — поставь <b>один</b> скилл под свою задачу: <b>Hallmark</b> (для красивых сайтов) — самый наглядный для новичка.</li>
+      <li>Перечитай раздел 08 про безопасность и держи эти правила в голове всегда.</li>
+    </ol>
+    <div class="note tip">Не пытайся освоить всё из этого гайда за раз. Это меню, а не список дел на сегодня. Бери по одному инструменту, осваивай, потом следующий.</div>
+  </section>
+
+  <!-- ================= 11 LOOP-ИНЖИНИРИНГ ================= -->
+  <section id="loop">
+    <h2 class="sec"><span class="sec-num">11</span>Loop-инжиниринг: задаёшь цель — цикл сам доводит до результата</h2>
+    <p class="sec-sub">Ты больше не промптишь агента на каждом шаге. Ты один раз описываешь цель, а скрипт-«петля» сам гоняет круг: агент работает → тесты проверяют → ошибки летят обратно агенту → снова, пока тесты не станут зелёными. Ниже — каждое действие по шагам, без пропусков.</p>
+
+    <div class="card">
+      <div class="head"><span class="chip">★ что это</span><h3 class="t">Что это и зачем</h3></div>
+      <p>Обычный вайбкодинг — это «дал агенту задачу, посмотрел, дал следующую». Loop-инжиниринг переносит эту ручную работу в код: ты пишешь не промпт, а <b>цикл</b>, который сам решает, что сказать агенту дальше, и сам проверяет результат.</p>
+
+      <div class="note tip"><b>Связь с 8 правилами архитектуры (из этого же гайда).</b> Петля держит сразу четыре правила: тесты — это <b>единый источник фактов, отдельный от инструкций</b>; агенту мы отдаём <b>реальный вывод ошибок, а не пересказ</b>; <code>git diff</code> перед коммитом — это <b>человек на чекпоинте</b>; а связка «делатель + проверяльщик» — это <b>двойной контроль</b>.</div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="chip">00 · что нужно</span><h3 class="t">Что понадобится</h3></div>
+      <p>Проверь по списку, прежде чем начинать. Без первого пункта ничего не запустится.</p>
+      <ul class="check">
+        <li><b>Платный аккаунт Claude</b> — Pro, Max или API-ключ. На бесплатном плане Claude Code не работает.</li>
+        <li><b>Терминал</b> — «чёрное окно» с командами (см. словарик гайда).</li>
+        <li><b>Git</b> — система версий. Нужна как страховка: любую правку агента можно откатить.</li>
+        <li><b>Python с pytest</b> — для учебного примера ниже. В своём проекте гейтом будет твоя команда тестов.</li>
+      </ul>
+    </div>
+
+    <div class="loop-step">
+      <h3 class="lh"><span class="n">1</span>Поставить Claude Code</h3>
+      <p class="lead">Рекомендуемый способ — нативный установщик, ему не нужен Node.js.</p>
+      <p><b>macOS или Linux</b> — открой терминал и выполни:</p>
+      <div class="cmd"><button class="copy">копировать</button>curl -fsSL https://claude.ai/install.sh | bash</div>
+      <p><b>Windows</b> — Claude Code работает через WSL (Linux внутри Windows). В PowerShell, запущенном «от имени администратора», выполни команду ниже, перезагрузи компьютер, потом открой приложение «Ubuntu» и в нём выполни тот же <code>curl</code>, что и выше. Ещё поставь Git с <a href="https://git-scm.com" target="_blank" rel="noopener">git-scm.com</a>.</p>
+      <div class="cmd"><button class="copy">копировать</button>wsl --install</div>
+      <p>Проверь, что установилось:</p>
+      <div class="cmd"><button class="copy">копировать</button>claude --version</div>
+      <p class="expect"><b>Ждём:</b> номер версии. Если пишет «command not found» — закрой и открой терминал заново.</p>
+      <div class="note tip"><b>Альтернатива через npm</b> (если у тебя уже стоит Node.js 18+): <code>npm install -g @anthropic-ai/claude-code</code>.</div>
+    </div>
+
+    <div class="loop-step">
+      <h3 class="lh"><span class="n">2</span>Войти в аккаунт</h3>
+      <p class="lead">Один раз авторизуемся, чтобы агент имел доступ к модели.</p>
+      <p>Запусти Claude Code просто командой:</p>
+      <div class="cmd"><button class="copy">копировать</button>claude</div>
+      <p>Откроется браузер — войди в свой аккаунт Anthropic. Если работаешь по API-ключу, вместо браузера используй:</p>
+      <div class="cmd"><button class="copy">копировать</button>claude auth login</div>
+      <p>Когда внутри Claude Code появилось приглашение для ввода — задай любой вопрос, чтобы убедиться, что он отвечает. Выйти из чата:</p>
+      <div class="cmd"><button class="copy">копировать</button>/exit</div>
+      <p class="expect"><b>Ждём:</b> Claude отвечает на сообщение и показывает активную модель. Значит, авторизация прошла.</p>
+    </div>
+
+    <div class="loop-step">
+      <h3 class="lh"><span class="n">3</span>Сделать тестовую песочницу</h3>
+      <p class="lead">Тренируемся НЕ на рабочем проекте, а на отдельной папке. Так ничего важного не сломаем.</p>
+      <p>Создай папку и зайди в неё:</p>
+      <div class="cmd"><button class="copy">копировать</button>mkdir loop-test
+cd loop-test</div>
+      <p>Включи git — это и есть страховка для отката:</p>
+      <div class="cmd"><button class="copy">копировать</button>git init</div>
+      <p>Теперь положим маленький код с <b>намеренной ошибкой</b> и тест, который из-за неё падает. Создай файл <code>calc.py</code> с таким содержимым:</p>
+      <div class="cmd"><button class="copy">копировать</button>def add(a, b):
+    return a - b   # ошибка: должно быть сложение</div>
+      <p>И файл <code>test_calc.py</code>:</p>
+      <div class="cmd"><button class="copy">копировать</button>from calc import add
+
+def test_add():
+    assert add(2, 3) == 5</div>
+      <p>Поставь pytest и убедись, что тест <b>падает</b> (так и задумано — петле нужно что чинить):</p>
+      <div class="cmd"><button class="copy">копировать</button>pip install pytest
+pytest -q</div>
+      <p class="expect"><b>Ждём:</b> строку с <b>FAILED</b> / <b>1 failed</b>. Отлично — есть задача для петли.</p>
+    </div>
+
+    <div class="loop-step">
+      <h3 class="lh"><span class="n">4</span>Положить loop.py и настроить</h3>
+      <p class="lead">Это сам управляющий цикл (файл я давал отдельно).</p>
+      <ol>
+        <li>Скопируй <code>loop.py</code> в папку <code>loop-test</code> — рядом с <code>calc.py</code>.</li>
+        <li>Открой его в редакторе и глянь верхние настройки. Для этого примера менять ничего не надо, но запомни, что где:</li>
+      </ol>
+      <div class="cmd"><button class="copy">копировать</button>TEST_CMD   = ["pytest", "-q"]   # команда-ГЕЙТ: чем меряем успех
+MAX_ITERS  = 5                  # потолок кругов (защита от вечного цикла)
+ALLOWED_TOOLS = "Read,Edit,Write,Bash"  # что разрешено агенту</div>
+      <p class="expect">В своём настоящем проекте ты поменяешь только <b>TEST_CMD</b> — например на <code>["npm","test"]</code>, если проект на JavaScript.</p>
+    </div>
+
+    <div class="loop-step">
+      <h3 class="lh"><span class="n">5</span>Запустить цикл</h3>
+      <p class="lead">Теперь — главное действие. Задаём цель словами, остальное петля делает сама.</p>
+      <div class="cmd"><button class="copy">копировать</button>python loop.py "почини функцию add в calc.py, тест test_add падает"</div>
+      <p>Что ты увидишь в окне, по порядку:</p>
+      <ol>
+        <li><b>ИТЕРАЦИЯ 1/5</b> — запускается агент, открывает файлы, правит код (его действия видно прямо в окне).</li>
+        <li><b>Проверяю тестами</b> — петля сама прогоняет <code>pytest</code>.</li>
+        <li>Если тест зелёный → <b>[OK] Готово</b>. Если нет → <b>отдаю ошибки агенту на следующий круг</b> и идёт ИТЕРАЦИЯ 2 — но уже с реальным выводом ошибки.</li>
+      </ol>
+      <p class="expect"><b>Ждём:</b> строку <b>[OK] Готово за N итераций. Тесты зелёные.</b> Если дошло до <b>[STOP]</b> — цель за 5 кругов не достигнута, дальше разбираешься руками (см. шаг 6).</p>
+    </div>
+
+    <div class="loop-step">
+      <h3 class="lh"><span class="n">6</span>Проверить, что сделал агент (твой чекпоинт)</h3>
+      <p class="lead">Петля специально НЕ коммитит сама. Решаешь ты.</p>
+      <p>Посмотри все изменения агента:</p>
+      <div class="cmd"><button class="copy">копировать</button>git diff</div>
+      <p class="expect">Увидишь, что строка <code>return a - b</code> стала <code>return a + b</code>. Это и есть момент, где человек на чекпоинте.</p>
+      <p>Если согласен — <b>принять</b> изменения:</p>
+      <div class="cmd"><button class="copy">копировать</button>git add -A
+git commit -m "fix: add() складывает корректно"</div>
+      <p>Если что-то не нравится — <b>откатить всё</b> к состоянию до запуска:</p>
+      <div class="cmd"><button class="copy">копировать</button>git checkout -- .</div>
+    </div>
+
+    <div class="loop-step">
+      <h3 class="lh"><span class="n">7</span>Защита и контроль (необязательно, но полезно)</h3>
+      <p class="lead">Когда перейдёшь на реальный проект.</p>
+      <ul>
+        <li>Таймауты на запуск уже встроены в <code>loop.py</code> — петля не зависнет навечно.</li>
+        <li>Не добавляй флаг <code>--dangerously-skip-permissions</code> без явной необходимости: он снимает все подтверждения, и агент может выполнить что угодно.</li>
+        <li>Заведи в корне проекта файл <code>CLAUDE.md</code> — туда правила и стек проекта. Это «единый источник фактов» для агента из правил канала: он будет следовать им в каждом запуске.</li>
+        <li>Следи за расходом токенов: с 15 июня 2026 запуски через <code>claude -p</code> и Agent SDK списываются из отдельного месячного лимита.</li>
+      </ul>
+    </div>
+
+    <div class="note warn"><b>Что дальше — Telegram.</b> Когда петля стабильно доводит тесты до зелёного, оборачиваем её в бота: команда <code>/task &lt;цель&gt;</code> в фоне запускает ровно этот <code>loop.py</code>, шлёт тебе прогресс сообщениями, а перед коммитом спрашивает подтверждение кнопкой. Бот — это тонкий слой поверх готового цикла, вся ценность уже здесь.</div>
+
+    <div class="src">📍 Принципы взяты из раздела «8 правил архитектуры» этого гайда · канал <a href="https://t.me/claudedevolper" target="_blank" rel="noopener">@claudedevolper</a></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Документ собран по практическим постам канала <a href="https://t.me/claudedevolper" target="_blank" rel="noopener">@claudedevolper</a>. Рекламные и чисто новостные посты сознательно исключены. Команды, ссылки на репозитории и названия моделей приведены так, как они даны в постах канала, — перед установкой проверяй их актуальность и подлинность самостоятельно.</p>
+    <p style="margin-top:10px;opacity:.7">Открывается в любом браузере на телефоне и компьютере · файл можно сохранить и читать офлайн.</p>
+  </div>
+</footer>
+
+</div><!-- /.wrap -->
+
+<button class="to-top" id="toTop" aria-label="Наверх">↑</button>
+
+<script src="app.js"></script>
+</body>
+</html>
