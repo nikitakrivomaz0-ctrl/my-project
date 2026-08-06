@@ -29,7 +29,8 @@ from server import create_server, serve_in_background
 # но без него декораторы @register внутри файла не выполнятся и приёмник
 # не будет знать ни одного действия. Новый модуль с действиями —
 # новая строка импорта здесь.
-from actions import apps  # noqa: F401
+from actions import apps   # noqa: F401  запуск программ
+from actions import files  # noqa: F401  создать / прочитать / переименовать / удалить
 
 
 def setup_logging() -> None:
@@ -76,6 +77,7 @@ def print_startup_banner(log: logging.Logger) -> None:
     log.info("ПК-приёмник умной колонки запущен")
     log.info("Адрес для колонки:  http://%s:%s/command", local_ip(), config.PORT)
     log.info("Проверка в браузере: http://localhost:%s/", config.PORT)
+    log.info("Рабочая папка для файлов: %s", config.FILES_ROOT)
     log.info("Разрешено действий (белый список): %s",
              ", ".join(sorted(allowed_actions.ALLOWED_ACTIONS)))
     log.info("Реализовано действий (есть код):   %s",

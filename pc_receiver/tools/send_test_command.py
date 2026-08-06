@@ -95,6 +95,90 @@ TEST_COMMANDS = [
             "voice_response": "Открываю",
         },
     ),
+    # --- Файлы (появятся в рабочей папке из config.FILES_ROOT) -----------
+    (
+        "ФАЙЛЫ: создать заметку заметка.txt (спросит подтверждение)",
+        {
+            "action": "file_create",
+            "params": {
+                "path": "заметка.txt",
+                "content": "Привет!\nЭто файл, который создала колонка.",
+            },
+            "needs_confirmation": False,
+            "voice_response": "Создаю заметку",
+        },
+    ),
+    (
+        "ФАЙЛЫ: прочитать заметка.txt",
+        {
+            "action": "file_read",
+            "params": {"path": "заметка.txt"},
+            "needs_confirmation": False,
+            "voice_response": "Читаю заметку",
+        },
+    ),
+    (
+        "ФАЙЛЫ: переименовать заметка.txt в список.txt",
+        {
+            "action": "file_rename",
+            "params": {"path": "заметка.txt", "new_name": "список.txt"},
+            "needs_confirmation": False,
+            "voice_response": "Переименовываю",
+        },
+    ),
+    (
+        "ФАЙЛЫ: создать таблицу покупки.csv (нужен pandas)",
+        {
+            "action": "file_create",
+            "params": {
+                "path": "покупки.csv",
+                "content": "Товар;Цена\nХлеб;50\nМолоко;90",
+            },
+            "needs_confirmation": False,
+            "voice_response": "Создаю таблицу",
+        },
+    ),
+    (
+        "ФАЙЛЫ: создать документ Word отчёт.docx (нужен python-docx)",
+        {
+            "action": "file_create",
+            "params": {
+                "path": "отчёт.docx",
+                "content": "Отчёт за неделю\nВсё работает.",
+            },
+            "needs_confirmation": False,
+            "voice_response": "Создаю документ",
+        },
+    ),
+    (
+        "ФАЙЛЫ: УДАЛИТЬ список.txt — окно появится обязательно",
+        {
+            "action": "file_delete",
+            "params": {"path": "список.txt"},
+            # Модель «забыла» флаг — окно всё равно появится,
+            # потому что в белом списке стоит always_confirm=True.
+            "needs_confirmation": False,
+            "voice_response": "Удаляю файл",
+        },
+    ),
+    (
+        "ФАЙЛЫ: попытка выйти за рабочую папку — должна быть заблокирована",
+        {
+            "action": "file_read",
+            "params": {"path": "..\\..\\..\\Windows\\win.ini"},
+            "needs_confirmation": False,
+            "voice_response": "Читаю системный файл",
+        },
+    ),
+    (
+        "ФАЙЛЫ: попытка создать .bat — формат не поддерживается",
+        {
+            "action": "file_create",
+            "params": {"path": "вирус.bat", "content": "del *.*"},
+            "needs_confirmation": False,
+            "voice_response": "Создаю файл",
+        },
+    ),
 ]
 
 

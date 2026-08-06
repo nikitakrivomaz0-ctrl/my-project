@@ -80,6 +80,35 @@ ALLOWED_ACTIONS = {
         allowed_params=set(),
     ),
 
+    # --- 3. Файлы --------------------------------------------------------
+    # Все файловые действия работают только внутри рабочей папки,
+    # которая задана в config.FILES_ROOT. Наружу выйти нельзя.
+    "file_create": ActionRule(
+        description="Создать файл (существующий будет перезаписан)",
+        # True, потому что создание поверх существующего файла стирает
+        # его содержимое. Пусть лучше спросит лишний раз.
+        always_confirm=True,
+        allowed_params={"path", "content"},
+    ),
+    "file_read": ActionRule(
+        description="Прочитать файл",
+        # Чтение ничего не портит, поэтому без подтверждения.
+        always_confirm=False,
+        allowed_params={"path"},
+    ),
+    "file_rename": ActionRule(
+        description="Переименовать файл",
+        always_confirm=False,
+        allowed_params={"path", "new_name"},
+    ),
+    "file_delete": ActionRule(
+        description="УДАЛИТЬ файл (навсегда, мимо Корзины)",
+        # ★ НЕ МЕНЯЙ на False. Это то самое правило, из-за которого
+        # окно подтверждения появится даже если модель о нём «забудет».
+        always_confirm=True,
+        allowed_params={"path"},
+    ),
+
     # =====================================================================
     # МЕСТО ДЛЯ БУДУЩИХ ДЕЙСТВИЙ (пока намеренно закомментированы —
     # их обработчики ещё не написаны, включим на следующих шагах).
@@ -89,12 +118,6 @@ ALLOWED_ACTIONS = {
     #
     # "browser_search":  ActionRule("Поиск в браузере", False, {"query"}),
     # "youtube_play":    ActionRule("Включить видео на YouTube", False, {"query"}),
-    #
-    # "file_create":  ActionRule("Создать файл", False, {"path", "content"}),
-    # "file_read":    ActionRule("Прочитать файл", False, {"path"}),
-    # "file_rename":  ActionRule("Переименовать файл", False, {"path", "new_name"}),
-    # УДАЛЕНИЕ — всегда с подтверждением, always_confirm=True не убирать!
-    # "file_delete":  ActionRule("УДАЛИТЬ файл", True, {"path"}),
     #
     # "volume_set":   ActionRule("Изменить громкость", False, {"level"}),
     # "system_sleep": ActionRule("Перевести ПК в сон", True, set()),
