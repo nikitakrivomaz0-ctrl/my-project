@@ -84,6 +84,16 @@ TEST_COMMANDS = [
         {"action": "file_read", "params": {"path": r"C:\Windows\win.ini"},
          "needs_confirmation": False, "voice_response": "Читаю"},
     ),
+    (
+        "ФАЙЛЫ: прочитать настроечный файл .ini — читается как текст",
+        {"action": "file_read", "params": {"path": r"C:\Windows\system.ini"},
+         "needs_confirmation": False, "voice_response": "Читаю настройки"},
+    ),
+    (
+        "ФАЙЛЫ: прочитать картинку — вернётся описание, а не мусор",
+        {"action": "file_read", "params": {"path": r"C:\Windows\Web\Screen\img100.jpg"},
+         "needs_confirmation": False, "voice_response": "Читаю картинку"},
+    ),
     # --- Файлы: менять только с подтверждением -----------------------------
     (
         "ФАЙЛЫ: создать заметку (спросит разрешение)",
@@ -132,7 +142,7 @@ TEST_COMMANDS = [
          "needs_confirmation": False, "voice_response": "Пишу в системную папку"},
     ),
     (
-        "БЕЗОПАСНОСТЬ: создать вирус.bat — формат недоступен файловым действиям",
+        "БЕЗОПАСНОСТЬ: создать вирус.bat — читать .bat можно, создавать нельзя",
         {"action": "file_create", "params": {"path": "вирус.bat", "content": "del *.*"},
          "needs_confirmation": False, "voice_response": "Создаю файл"},
     ),
