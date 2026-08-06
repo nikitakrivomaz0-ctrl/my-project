@@ -30,7 +30,8 @@ from server import create_server, serve_in_background
 # не будет знать ни одного действия. Новый модуль с действиями —
 # новая строка импорта здесь.
 from actions import apps   # noqa: F401  запуск программ
-from actions import files  # noqa: F401  создать / прочитать / переименовать / удалить
+from actions import files   # noqa: F401  создать / прочитать / переименовать / удалить
+from actions import system  # noqa: F401  громкость, сон, перезагрузка
 
 
 def setup_logging() -> None:

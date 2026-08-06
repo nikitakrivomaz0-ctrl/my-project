@@ -139,11 +139,16 @@ class Dispatcher:
             log.info("Действие '%s' выполнено: %s", action, message)
             return Result("ok", message, voice or message)
 
-        except ValueError as error:
-            # ValueError = "команда пришла кривая" (нет параметра, неизвестная
-            # программа). Это ожидаемая ситуация, не поломка программы.
+        except (ValueError, RuntimeError) as error:
+            # Два вида ОЖИДАЕМЫХ неудач, обе — не поломка программы:
+            #   ValueError   — команда пришла кривая: нет параметра,
+            #                  громкость 150, неизвестная программа;
+            #   RuntimeError — выполнить не вышло: Windows отклонила
+            #                  команду, нужная библиотека не установлена.
+            # Пишем их одной строкой в лог, без пугающей трассировки,
+            # и передаём человеку понятный текст как есть.
             log.warning("Действие '%s' не выполнено: %s", action, error)
-            return Result("error", str(error), "Не получилось, проверь команду.")
+            return Result("error", str(error), "Не получилось выполнить.")
 
         except Exception as error:
             # Всё остальное — неожиданная ошибка. Пишем полную трассировку

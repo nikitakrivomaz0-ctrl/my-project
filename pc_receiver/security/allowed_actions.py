@@ -148,6 +148,57 @@ ALLOWED_ACTIONS = {
         allowed_params={"path"},
     ),
 
+    # --- 3. Системные команды --------------------------------------------
+    # Громкость и блокировка ничего не теряют и легко отменяются —
+    # спрашивать про них незачем. Сон, перезагрузка и выключение
+    # прерывают работу, поэтому у них always_confirm=True.
+    "volume_set": ActionRule(
+        description="Установить громкость",
+        always_confirm=False,
+        allowed_params={"level"},
+    ),
+    "volume_change": ActionRule(
+        description="Сделать громче или тише",
+        always_confirm=False,
+        allowed_params={"delta"},
+    ),
+    "volume_mute": ActionRule(
+        description="Выключить или включить звук",
+        always_confirm=False,
+        allowed_params={"state"},
+    ),
+    "system_lock": ActionRule(
+        description="Заблокировать компьютер (как Win+L)",
+        # Без подтверждения: ничего не теряется, программы продолжают
+        # работать, достаточно ввести пароль обратно.
+        always_confirm=False,
+        allowed_params=set(),
+    ),
+    "system_sleep": ActionRule(
+        description="Перевести компьютер в спящий режим",
+        always_confirm=True,
+        allowed_params=set(),
+    ),
+    "system_reboot": ActionRule(
+        description="ПЕРЕЗАГРУЗИТЬ компьютер",
+        # ★ True не убирать. Плюс к окну есть вторая ступень: команда
+        # уходит с задержкой, и её можно отменить действием system_cancel.
+        always_confirm=True,
+        allowed_params={"delay"},
+    ),
+    "system_shutdown": ActionRule(
+        description="ВЫКЛЮЧИТЬ компьютер",
+        always_confirm=True,
+        allowed_params={"delay"},
+    ),
+    "system_cancel": ActionRule(
+        description="Отменить запланированную перезагрузку или выключение",
+        # Без подтверждения намеренно: отмена опасного действия должна
+        # срабатывать мгновенно, иначе от неё нет толку.
+        always_confirm=False,
+        allowed_params=set(),
+    ),
+
     # =====================================================================
     # МЕСТО ДЛЯ БУДУЩИХ ДЕЙСТВИЙ (пока намеренно закомментированы —
     # их обработчики ещё не написаны, включим на следующих шагах).

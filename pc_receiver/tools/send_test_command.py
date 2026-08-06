@@ -141,6 +141,47 @@ TEST_COMMANDS = [
          "params": {"path": r"C:\Windows\проверка колонки.txt", "content": "тест"},
          "needs_confirmation": False, "voice_response": "Пишу в системную папку"},
     ),
+    # --- Системные команды -------------------------------------------------
+    (
+        "ЗВУК: поставить громкость 30% (нужен pycaw)",
+        {"action": "volume_set", "params": {"level": 30},
+         "needs_confirmation": False, "voice_response": "Ставлю громкость 30"},
+    ),
+    (
+        "ЗВУК: сделать погромче на 10",
+        {"action": "volume_change", "params": {"delta": 10},
+         "needs_confirmation": False, "voice_response": "Делаю громче"},
+    ),
+    (
+        "ЗВУК: выключить / включить звук (переключатель)",
+        {"action": "volume_mute", "params": {},
+         "needs_confirmation": False, "voice_response": "Переключаю звук"},
+    ),
+    (
+        "ЗВУК: неверная громкость 150 — понятный отказ",
+        {"action": "volume_set", "params": {"level": 150},
+         "needs_confirmation": False, "voice_response": "Ставлю громкость"},
+    ),
+    (
+        "★ СИСТЕМА: заблокировать компьютер (как Win+L, без окна)",
+        {"action": "system_lock", "params": {},
+         "needs_confirmation": False, "voice_response": "Блокирую"},
+    ),
+    (
+        "★ СИСТЕМА: ПЕРЕЗАГРУЗКА через 60 сек — окно, потом можно отменить",
+        {"action": "system_reboot", "params": {"delay": 60},
+         "needs_confirmation": False, "voice_response": "Перезагружаюсь"},
+    ),
+    (
+        "СИСТЕМА: ОТМЕНИТЬ перезагрузку — сразу после предыдущего пункта",
+        {"action": "system_cancel", "params": {},
+         "needs_confirmation": False, "voice_response": "Отменяю"},
+    ),
+    (
+        "★ СИСТЕМА: спящий режим (окно подтверждения)",
+        {"action": "system_sleep", "params": {},
+         "needs_confirmation": False, "voice_response": "Ухожу спать"},
+    ),
     (
         "БЕЗОПАСНОСТЬ: создать вирус.bat — читать .bat можно, создавать нельзя",
         {"action": "file_create", "params": {"path": "вирус.bat", "content": "del *.*"},
