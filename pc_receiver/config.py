@@ -103,6 +103,21 @@ YOUTUBE_MAX_RESULTS = 5
 # Сколько секунд ждать ответа от YouTube, прежде чем сдаться.
 BROWSER_TIMEOUT_SEC = 20
 
+# Открывать ролик на паузе и ждать команды «включи это видео»?
+#   True  — колонка открывает YouTube, ставит ролик наготове и ждёт тебя.
+#           Нужен Playwright: pip install playwright, playwright install chromium
+#   False — ролик сразу открывается в обычном браузере и начинает играть.
+OPEN_VIDEO_PAUSED = True
+
+# Папка, где управляемый браузер хранит свои cookies и согласия.
+# Благодаря ей окно «принимаете cookies?» появится один раз, а не каждый
+# запуск. Это отдельный профиль, к твоему обычному браузеру он не лезет.
+BROWSER_PROFILE_DIR = BASE_DIR / "browser_profile"
+
+# Путь к самому Chromium. Пусто = «пусть Playwright найдёт сам»,
+# так и должно быть на Windows после playwright install chromium.
+BROWSER_EXECUTABLE = os.getenv("SPEAKER_BROWSER_EXE", "")
+
 
 # ---------------------------------------------------------------------------
 # ЛОГИ: куда записывать, что происходило

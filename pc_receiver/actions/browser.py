@@ -3,12 +3,22 @@
 browser.py — YouTube и поиск в браузере.
 
 Действия:
-    youtube_play   — «включи <название>»: находит ролик и открывает его
-                     в твоём обычном браузере, чтобы можно было смотреть
+    youtube_play   — «включи <название>»: находит ролик, открывает YouTube
+                     в браузере и оставляет ролик НА ПАУЗЕ, наготове
+    video_play     — «включи это видео»: запускает то, что открыто
+    video_pause    — «поставь на паузу»
+    video_close    — «закрой видео»
     youtube_search — «что есть на ютубе про <тема>»: находит несколько
                      роликов и просто перечисляет их, ничего не открывая
     browser_search — «найди в интернете <запрос>»: открывает страницу
                      поисковика в браузере
+
+ЗАМЫСЕЛ «НАЙТИ ЗАРАНЕЕ, ВКЛЮЧИТЬ ПОТОМ».
+Поиск ролика занимает время, а начать смотреть хочется сразу. Поэтому
+«включи такое-то видео» ищет ролик фоном и оставляет его открытым
+на паузе. Пока ты идёшь к экрану, всё готово: садишься, говоришь
+«включи это видео» — и оно идёт с самого начала.
+Сам браузер живёт в отдельном файле browser_session.py.
 
 ПОЧЕМУ ПОИСК И ПРОСМОТР РАЗДЕЛЕНЫ.
 В исходном плане стояло «через Playwright, headless=True». Headless
@@ -16,8 +26,8 @@ browser.py — YouTube и поиск в браузере.
 невозможно ни смотреть видео, ни слышать звук. Поэтому работа поделена
 на два шага:
     1. ПОИСК идёт невидимо и быстро — нужен только адрес ролика;
-    2. НАЙДЕННОЕ открывается в обычном видимом браузере — там ты
-       его и смотришь.
+    2. НАЙДЕННОЕ открывается в видимом браузере, на паузе — там ты
+       его и смотришь, когда скажешь.
 
 КАК ИЩЕТСЯ РОЛИК — два способа, один за другим.
     Способ 1 (основной): обычный запрос страницы результатов YouTube
@@ -51,6 +61,7 @@ import urllib.request
 
 import config
 
+from .browser_session import SESSION, BrowserNotInstalled
 from .registry import register
 
 log = logging.getLogger(__name__)
@@ -189,7 +200,12 @@ def _search_with_playwright(query: str, limit: int) -> list[Video]:
     with sync_playwright() as playwright:
         # headless=True — окна браузера не видно, оно и не нужно:
         # мы всего лишь читаем список результатов.
-        browser = playwright.chromium.launch(headless=True)
+        browser = playwright.chromium.launch(
+            headless=True,
+            # Путь к Chromium из настроек; пусто = «найди сам».
+            **({"executable_path": config.BROWSER_EXECUTABLE}
+               if config.BROWSER_EXECUTABLE else {}),
+        )
         try:
             page = browser.new_page(extra_http_headers={"Accept-Language": "ru-RU,ru"})
             page.goto(url, timeout=config.BROWSER_TIMEOUT_SEC * 1000)
@@ -274,10 +290,20 @@ def _open_in_browser(url: str) -> None:
 
 @register("youtube_play")
 def youtube_play(params: dict) -> str:
-    """Находит ролик и включает его. params: {"query": "Кино Группа крови"}
+    """Находит ролик и открывает его НА ПАУЗЕ. params: {"query": "Кино Группа крови"}
 
-    Поиск идёт невидимо, а сам ролик открывается в обычном браузере —
-    иначе его нельзя было бы ни увидеть, ни услышать.
+    Как это выглядит со стороны:
+        — «включи Кино Группа крови»
+        — колонка молча находит ролик, открывает браузер, заходит
+          на YouTube и оставляет ролик наготове, на паузе;
+        — ты садишься и говоришь «включи это видео» — ролик пошёл.
+
+    Смысл в том, что поиск занимает время, а начать смотреть хочется
+    сразу. Пока ты идёшь к экрану, всё уже открыто.
+
+    Если Playwright не установлен, действие ведёт себя по-старому:
+    открывает ролик в обычном браузере, и он сразу начинает играть.
+    Переключатель режима — OPEN_VIDEO_PAUSED в config.py.
     """
     query = str(params.get("query", "")).strip()
 
@@ -289,11 +315,63 @@ def youtube_play(params: dict) -> str:
         raise ValueError(f"На YouTube ничего не нашлось по запросу '{query}'")
 
     video = videos[0]
+    log.info("Нашёл ролик: %s (%s)", video.title, video.url)
 
-    log.info("Включаю ролик: %s (%s)", video.title, video.url)
-    _open_in_browser(video.url)
+    # Простой режим: открыть ссылку и всё, ролик заиграет сам.
+    if not config.OPEN_VIDEO_PAUSED:
+        _open_in_browser(video.url)
+        return f"Включаю: {video.title}"
 
-    return f"Включаю: {video.title}"
+    # Режим паузы: открываем в управляемом браузере.
+    try:
+        SESSION.open_video(video.url, video.title)
+    except BrowserNotInstalled as error:
+        # Playwright нет — не отказываемся совсем, а открываем как раньше.
+        # Лучше играющий ролик, чем ничего.
+        log.warning("Режим паузы недоступен: %s", error)
+        _open_in_browser(video.url)
+        return (
+            f"Включаю: {video.title}. "
+            f"Чтобы ролик открывался на паузе, {error}"
+        )
+
+    return f"Нашёл «{video.title}», открыл на паузе. Скажи «включи это видео»"
+
+
+# ===========================================================================
+#            УПРАВЛЕНИЕ ОТКРЫТЫМ РОЛИКОМ: включить, пауза, закрыть
+# ===========================================================================
+
+@register("video_play")
+def video_play(params: dict) -> str:
+    """Включает открытый ролик. Это и есть «включи это видео».
+
+    Работает с тем роликом, который до этого открыл youtube_play —
+    браузер остаётся живым между командами, поэтому включить можно
+    хоть через час.
+    """
+    if not SESSION.has_video():
+        raise ValueError(
+            "Сейчас ничего не открыто. Сначала попроси что-нибудь включить, "
+            "например «включи Кино Группа крови»"
+        )
+
+    return SESSION.play()
+
+
+@register("video_pause")
+def video_pause(params: dict) -> str:
+    """Ставит открытый ролик на паузу. «Поставь на паузу», «стоп»."""
+    if not SESSION.has_video():
+        raise ValueError("Сейчас ничего не открыто")
+
+    return SESSION.pause()
+
+
+@register("video_close")
+def video_close(params: dict) -> str:
+    """Закрывает управляемый браузер вместе с роликом. «Закрой видео»."""
+    return SESSION.close()
 
 
 @register("youtube_search")

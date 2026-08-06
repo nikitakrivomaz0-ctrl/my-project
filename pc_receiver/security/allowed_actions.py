@@ -203,9 +203,24 @@ ALLOWED_ACTIONS = {
     # Ничего не меняют на компьютере — только открывают браузер
     # и показывают найденное, поэтому подтверждение не требуется.
     "youtube_play": ActionRule(
-        description="Найти ролик на YouTube и включить его",
+        description="Найти ролик на YouTube и открыть его на паузе",
         always_confirm=False,
         allowed_params={"query"},
+    ),
+    "video_play": ActionRule(
+        description="Включить открытый ролик («включи это видео»)",
+        always_confirm=False,
+        allowed_params=set(),
+    ),
+    "video_pause": ActionRule(
+        description="Поставить открытый ролик на паузу",
+        always_confirm=False,
+        allowed_params=set(),
+    ),
+    "video_close": ActionRule(
+        description="Закрыть браузер с роликом",
+        always_confirm=False,
+        allowed_params=set(),
     ),
     "youtube_search": ActionRule(
         description="Найти ролики на YouTube и перечислить",

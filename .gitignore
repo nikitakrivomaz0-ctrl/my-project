@@ -1,6 +1,9 @@
 # Логи приёмника
 *.log
 
+# Профиль управляемого браузера (cookies, кэш)
+browser_profile/
+
 # Служебные файлы Python
 __pycache__/
 *.py[cod]

@@ -123,6 +123,14 @@ def main() -> int:
         confirmation.stop()
         server.shutdown()
         server.server_close()
+
+        # Управляемый браузер живёт в своём потоке и сам не закроется —
+        # закрываем явно, иначе окно останется висеть после Ctrl+C.
+        try:
+            browser.SESSION.close()
+        except Exception:
+            log.debug("Браузер уже закрыт")
+
         log.info("Приёмник остановлен")
 
     return 0

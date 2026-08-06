@@ -148,9 +148,24 @@ TEST_COMMANDS = [
          "needs_confirmation": False, "voice_response": "Ищу на ютубе"},
     ),
     (
-        "YOUTUBE: включить ролик — откроется в браузере",
+        "YOUTUBE: найти ролик и открыть НА ПАУЗЕ (нужен Playwright)",
         {"action": "youtube_play", "params": {"query": "Кино Группа крови"},
+         "needs_confirmation": False, "voice_response": "Нашёл, открыл на паузе"},
+    ),
+    (
+        "ВИДЕО: «включи это видео» — запустить открытый ролик",
+        {"action": "video_play", "params": {},
          "needs_confirmation": False, "voice_response": "Включаю"},
+    ),
+    (
+        "ВИДЕО: поставить на паузу",
+        {"action": "video_pause", "params": {},
+         "needs_confirmation": False, "voice_response": "Пауза"},
+    ),
+    (
+        "ВИДЕО: закрыть браузер с роликом",
+        {"action": "video_close", "params": {},
+         "needs_confirmation": False, "voice_response": "Закрываю"},
     ),
     (
         "БРАУЗЕР: поиск в интернете",
