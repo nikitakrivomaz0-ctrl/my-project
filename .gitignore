@@ -1,0 +1,16 @@
+# Логи приёмника
+*.log
+
+# Служебные файлы Python
+__pycache__/
+*.py[cod]
+
+# Виртуальное окружение
+.venv/
+venv/
+
+# Служебные файлы Windows / редакторов
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
