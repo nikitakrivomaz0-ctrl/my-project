@@ -199,15 +199,31 @@ ALLOWED_ACTIONS = {
         allowed_params=set(),
     ),
 
+    # --- 4. Браузер и YouTube --------------------------------------------
+    # Ничего не меняют на компьютере — только открывают браузер
+    # и показывают найденное, поэтому подтверждение не требуется.
+    "youtube_play": ActionRule(
+        description="Найти ролик на YouTube и включить его",
+        always_confirm=False,
+        allowed_params={"query"},
+    ),
+    "youtube_search": ActionRule(
+        description="Найти ролики на YouTube и перечислить",
+        always_confirm=False,
+        allowed_params={"query"},
+    ),
+    "browser_search": ActionRule(
+        description="Найти в интернете и открыть результаты",
+        always_confirm=False,
+        allowed_params={"query"},
+    ),
+
     # =====================================================================
     # МЕСТО ДЛЯ БУДУЩИХ ДЕЙСТВИЙ (пока намеренно закомментированы —
     # их обработчики ещё не написаны, включим на следующих шагах).
     #
     # "close_app":   ActionRule("Закрыть программу", False, {"name"}),
     # "switch_app":  ActionRule("Переключиться на программу", False, {"name"}),
-    #
-    # "browser_search":  ActionRule("Поиск в браузере", False, {"query"}),
-    # "youtube_play":    ActionRule("Включить видео на YouTube", False, {"query"}),
     #
     # "volume_set":   ActionRule("Изменить громкость", False, {"level"}),
     # "system_sleep": ActionRule("Перевести ПК в сон", True, set()),

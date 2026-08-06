@@ -141,6 +141,22 @@ TEST_COMMANDS = [
          "params": {"path": r"C:\Windows\проверка колонки.txt", "content": "тест"},
          "needs_confirmation": False, "voice_response": "Пишу в системную папку"},
     ),
+    # --- YouTube и браузер -------------------------------------------------
+    (
+        "YOUTUBE: найти ролики и перечислить, ничего не открывая",
+        {"action": "youtube_search", "params": {"query": "Кино Группа крови"},
+         "needs_confirmation": False, "voice_response": "Ищу на ютубе"},
+    ),
+    (
+        "YOUTUBE: включить ролик — откроется в браузере",
+        {"action": "youtube_play", "params": {"query": "Кино Группа крови"},
+         "needs_confirmation": False, "voice_response": "Включаю"},
+    ),
+    (
+        "БРАУЗЕР: поиск в интернете",
+        {"action": "browser_search", "params": {"query": "погода в Москве"},
+         "needs_confirmation": False, "voice_response": "Ищу погоду"},
+    ),
     # --- Системные команды -------------------------------------------------
     (
         "ЗВУК: поставить громкость 30% (нужен pycaw)",

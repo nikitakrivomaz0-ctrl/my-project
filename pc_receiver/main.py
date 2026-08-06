@@ -32,6 +32,7 @@ from server import create_server, serve_in_background
 from actions import apps   # noqa: F401  запуск программ
 from actions import files   # noqa: F401  создать / прочитать / переименовать / удалить
 from actions import system  # noqa: F401  громкость, сон, перезагрузка
+from actions import browser # noqa: F401  YouTube и поиск в браузере
 
 
 def setup_logging() -> None:
