@@ -16,7 +16,7 @@ dispatcher.py — "мозг" приёмника: единственный пут
 
 import logging
 
-from actions import registry
+from actions import paths, registry
 from security import allowed_actions
 from security.confirm import ConfirmationService
 
@@ -109,6 +109,9 @@ class Dispatcher:
             approved = self._confirmation.ask(
                 title="Подтверждение действия",
                 message=self._build_confirm_text(rule.description, action, safe_params),
+                # Красная полоса в окне, если действие трогает системную
+                # папку Windows. Ничего не запрещает — просто предупреждает.
+                warning=paths.sensitive_warning(str(safe_params.get("path", ""))),
             )
 
             if not approved:
@@ -170,8 +173,33 @@ class Dispatcher:
             lines.append("")
             lines.append("Параметры:")
             for key, value in sorted(params.items()):
-                lines.append(f"    {key} = {value}")
+                if key == "path":
+                    # Показываем полный путь. Иначе в окне было бы написано
+                    # «заметка.txt», и непонятно, какой именно файл на диске
+                    # ты сейчас разрешаешь удалить.
+                    value = Dispatcher._full_path_or_raw(str(value))
+
+                # Длинный текст (содержимое файла) обрезаем — окно не должно
+                # растянуться на весь экран.
+                text = str(value)
+                if len(text) > 200:
+                    text = text[:200] + "..."
+
+                lines.append(f"    {key} = {text}")
 
         lines.append("")
         lines.append("Разрешить выполнение?")
         return "\n".join(lines)
+
+    @staticmethod
+    def _full_path_or_raw(raw_path: str) -> str:
+        """Превращает короткое имя файла в полный путь для показа в окне.
+
+        Если путь почему-то не разбирается — показываем как прислали.
+        Окно подтверждения должно появиться в любом случае: сбой разбора
+        пути не повод молча пропускать действие.
+        """
+        try:
+            return str(paths.resolve_path(raw_path))
+        except (ValueError, OSError):
+            return raw_path

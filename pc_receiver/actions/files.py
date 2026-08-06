@@ -1,92 +1,51 @@
 # -*- coding: utf-8 -*-
 """
-files.py — действия с файлами: создать, прочитать, переименовать, удалить.
+files.py — действия с файлами: список, создать, прочитать, переименовать, удалить.
 
-ГЛАВНОЕ ПРАВИЛО ЭТОГО ФАЙЛА — «песочница».
-Колонка работает только внутри одной папки (config.FILES_ROOT).
-Любая попытка выйти за её пределы отклоняется, даже если модель пришлёт
-полный путь C:\\Windows\\... или хитрый относительный путь ..\\..\\...
-Проверкой занимается функция _safe_path() — читай её первой, это самое
-важное место в файле.
+ДОСТУП: весь компьютер. Любые диски, любые папки, любые форматы.
+Короткое имя («заметка.txt») попадёт в папку из config.DEFAULT_FILES_DIR,
+полный путь («D:\\Игры\\сейвы\\save.txt») — ровно туда, куда указан.
 
-Поддерживаемые форматы:
-    .txt, .md         — обычный текст, работает без доп. библиотек
-    .docx             — документы Word, нужна библиотека python-docx
-    .csv, .xlsx       — таблицы, нужна библиотека pandas (+ openpyxl для xlsx)
+Запретных папок нет. Тормозом служит не список путей, а подтверждение:
+любое ИЗМЕНЕНИЕ (создать, переименовать, удалить) помечено в белом списке
+как always_confirm=True, поэтому окно «Разрешить» появляется всегда.
+Чтение и просмотр папок идут без окна — они ничего не портят.
 
-Библиотеки импортируются не сверху файла, а внутри функций («ленивый
-импорт»). Так приёмник запускается даже без установленных pandas и
-python-docx: не работать будут только соответствующие форматы,
-и ты увидишь понятное сообщение с командой установки.
+Для системных папок Windows окно дополнительно рисует красное
+предупреждение (список папок — config.SENSITIVE_FOLDERS).
+
+Форматы:
+    .docx             — документы Word, через python-docx
+    .csv, .xlsx       — таблицы, через pandas (+ openpyxl)
+    всё остальное     — как обычный текст
+
+Библиотеки импортируются внутри функций («ленивый импорт»), поэтому
+приёмник запускается даже без установленных pandas и python-docx.
 """
 
 import logging
+from datetime import datetime
 from pathlib import Path
 
 import config
 
+from .paths import describe_size, resolve_path
 from .registry import register
 
 log = logging.getLogger(__name__)
 
-# Расширения, которые умеет обрабатывать этот модуль.
-# Всё остальное (.exe, .bat, .ps1 и прочее) не создать и не прочитать.
-TEXT_SUFFIXES = {".txt", ".md"}
+# Форматы, которые нужно открывать особым способом, а не как текст.
 DOCX_SUFFIXES = {".docx"}
 TABLE_SUFFIXES = {".csv", ".xlsx"}
-SUPPORTED_SUFFIXES = TEXT_SUFFIXES | DOCX_SUFFIXES | TABLE_SUFFIXES
 
-
-# ===========================================================================
-#                        ЗАЩИТА: проверка пути
-# ===========================================================================
-
-def _safe_path(raw_path: str) -> Path:
-    """Превращает присланную строку в безопасный путь внутри рабочей папки.
-
-    Пошагово:
-      1. Отбрасываем пустую строку.
-      2. Приклеиваем присланный путь к рабочей папке FILES_ROOT.
-         Если пришёл абсолютный путь (C:\\...), Python подставит именно его —
-         поэтому дальше идёт обязательная проверка.
-      3. resolve() распутывает «..», ярлыки и приводит путь к каноническому
-         виду. Без этого шага "..\\..\\Windows\\notes.txt" выглядел бы
-         как обычное имя файла.
-      4. Сверяем: получившийся путь действительно лежит внутри FILES_ROOT?
-         Если нет — отказ.
-      5. Проверяем расширение по списку разрешённых.
-
-    Возвращает готовый Path или бросает ValueError с понятным текстом.
-    """
-    raw_path = str(raw_path).strip()
-    if not raw_path:
-        raise ValueError("Не указано имя файла (параметр 'path')")
-
-    root = config.FILES_ROOT.resolve()
-
-    # Папка может ещё не существовать (первый запуск) — создаём.
-    # parents=True создаст и промежуточные папки, exist_ok=True не ругнётся,
-    # если папка уже есть.
-    root.mkdir(parents=True, exist_ok=True)
-
-    candidate = (root / raw_path).resolve()
-
-    # is_relative_to отвечает на вопрос «этот путь лежит внутри той папки?».
-    if not candidate.is_relative_to(root):
-        log.warning("ЗАБЛОКИРОВАН выход за рабочую папку: %r", raw_path)
-        raise ValueError(
-            f"Доступ разрешён только внутри папки: {root}. "
-            f"Путь '{raw_path}' находится за её пределами"
-        )
-
-    suffix = candidate.suffix.lower()
-    if suffix not in SUPPORTED_SUFFIXES:
-        raise ValueError(
-            f"Формат '{suffix or 'без расширения'}' не поддерживается. "
-            f"Доступны: {', '.join(sorted(SUPPORTED_SUFFIXES))}"
-        )
-
-    return candidate
+# Расширения, которые точно не текст. Их бессмысленно зачитывать вслух,
+# поэтому вместо содержимого вернём описание файла (размер, дата).
+BINARY_SUFFIXES = {
+    ".exe", ".dll", ".msi", ".zip", ".rar", ".7z", ".iso",
+    ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".ico", ".webp",
+    ".mp3", ".wav", ".flac", ".mp4", ".avi", ".mkv", ".mov",
+    ".pdf", ".pyc", ".bin", ".dat", ".db",
+}
 
 
 def _missing_library(name: str, pip_name: str) -> ValueError:
@@ -95,6 +54,55 @@ def _missing_library(name: str, pip_name: str) -> ValueError:
         f"Для этого формата нужна библиотека {name}. "
         f"Установи её командой:  pip install {pip_name}"
     )
+
+
+# ===========================================================================
+#                    ДЕЙСТВИЕ: показать содержимое папки
+# ===========================================================================
+
+@register("file_list")
+def file_list(params: dict) -> str:
+    """Показывает, что лежит в папке. params: {"path": "загрузки"}
+
+    Нужно, чтобы колонка могла осмотреться: «что у меня в загрузках?»
+    Папки идут первыми, у файлов показывается размер.
+    """
+    path = resolve_path(params.get("path", "."))
+
+    if not path.exists():
+        raise ValueError(f"Папка '{path}' не найдена")
+
+    if not path.is_dir():
+        raise ValueError(f"'{path.name}' — это файл, а не папка")
+
+    folders, files = [], []
+
+    # iterdir() перебирает содержимое папки. Внутрь вложенных папок
+    # не заходим — иначе на диске C: ответ собирался бы минутами.
+    for item in sorted(path.iterdir(), key=lambda p: p.name.lower()):
+        try:
+            if item.is_dir():
+                folders.append(f"[папка] {item.name}")
+            else:
+                files.append(f"{item.name} ({describe_size(item.stat().st_size)})")
+        except OSError:
+            # Файл может быть занят другой программой или недоступен —
+            # пропускаем его, но не роняем весь список.
+            continue
+
+    entries = folders + files
+    if not entries:
+        return f"Папка '{path}' пустая"
+
+    # Ограничиваем длину: в папке может быть несколько тысяч файлов.
+    shown = entries[:60]
+    answer = f"В папке {path} — {len(entries)} объектов:\n" + "\n".join(shown)
+
+    if len(entries) > len(shown):
+        answer += f"\n... и ещё {len(entries) - len(shown)}"
+
+    log.info("Показано содержимое папки: %s (%s объектов)", path, len(entries))
+    return answer
 
 
 # ===========================================================================
@@ -110,13 +118,13 @@ def file_create(params: dict) -> str:
     нельзя.
 
     Как содержимое ложится в разные форматы:
-        .txt/.md  — текст как есть;
         .docx     — каждая строка становится отдельным абзацем Word;
-        .csv/.xlsx— каждая строка это строка таблицы, столбцы разделяются
-                    точкой с запятой, первая строка — заголовки.
-                    Пример content: "Товар;Цена\\nХлеб;50\\nМолоко;90"
+        .csv/.xlsx— строка = строка таблицы, столбцы через точку с запятой,
+                    первая строка — заголовки.
+                    Пример: "Товар;Цена\\nХлеб;50\\nМолоко;90"
+        остальные — текст как есть.
     """
-    path = _safe_path(params.get("path", ""))
+    path = resolve_path(params.get("path", ""))
     content = str(params.get("content", ""))
 
     if len(content) > config.MAX_FILE_WRITE_CHARS:
@@ -130,12 +138,7 @@ def file_create(params: dict) -> str:
 
     suffix = path.suffix.lower()
 
-    if suffix in TEXT_SUFFIXES:
-        # encoding="utf-8" обязателен: без него Windows запишет русский текст
-        # в устаревшей кодировке, и файл откроется «кракозябрами».
-        path.write_text(content, encoding="utf-8")
-
-    elif suffix in DOCX_SUFFIXES:
+    if suffix in DOCX_SUFFIXES:
         try:
             from docx import Document  # библиотека python-docx
         except ImportError:
@@ -156,8 +159,13 @@ def file_create(params: dict) -> str:
         else:
             frame.to_excel(path, index=False)
 
+    else:
+        # encoding="utf-8" обязателен: без него Windows запишет русский текст
+        # в устаревшей кодировке, и файл откроется «кракозябрами».
+        path.write_text(content, encoding="utf-8")
+
     log.info("Создан файл: %s", path)
-    return f"Файл '{path.name}' создан"
+    return f"Файл создан: {path}"
 
 
 def _text_to_table(content: str):
@@ -186,27 +194,40 @@ def _text_to_table(content: str):
 
 @register("file_read")
 def file_read(params: dict) -> str:
-    """Читает файл и возвращает его содержимое. params: {"path": "заметка.txt"}
+    """Читает файл и возвращает содержимое. params: {"path": "заметка.txt"}
 
-    Длинный текст обрезается до config.MAX_FILE_READ_CHARS: колонке
-    всё равно нечего делать с десятью страницами — она их зачитает вслух.
+    Читать можно откуда угодно, включая системные папки: чтение ничего
+    не портит. Ограничения только практические — размер файла и длина
+    ответа, потому что колонка зачитывает его вслух.
     """
-    path = _safe_path(params.get("path", ""))
+    path = resolve_path(params.get("path", ""))
 
     if not path.exists():
-        raise ValueError(f"Файл '{path.name}' не найден в рабочей папке")
+        raise ValueError(f"Файл '{path}' не найден")
 
     if not path.is_file():
-        raise ValueError(f"'{path.name}' — это папка, а не файл")
+        raise ValueError(f"'{path.name}' — это папка. Список содержимого: file_list")
 
+    size = path.stat().st_size
     suffix = path.suffix.lower()
 
-    if suffix in TEXT_SUFFIXES:
-        # errors="replace" — если файл вдруг в другой кодировке, программа
-        # не упадёт, а покажет непонятные символы вместо части текста.
-        text = path.read_text(encoding="utf-8", errors="replace")
+    # Картинки, музыка, программы — не текст. Вместо мусора на экране
+    # возвращаем описание файла.
+    if suffix in BINARY_SUFFIXES:
+        changed = datetime.fromtimestamp(path.stat().st_mtime)
+        return (
+            f"Файл '{path.name}' — не текстовый ({suffix}). "
+            f"Размер: {describe_size(size)}, изменён: {changed:%d.%m.%Y %H:%M}. "
+            f"Открыть его подходящей программой: действие open_path"
+        )
 
-    elif suffix in DOCX_SUFFIXES:
+    if size > config.MAX_FILE_READ_BYTES:
+        raise ValueError(
+            f"Файл слишком большой: {describe_size(size)}. "
+            f"Предел — {describe_size(config.MAX_FILE_READ_BYTES)}"
+        )
+
+    if suffix in DOCX_SUFFIXES:
         try:
             from docx import Document
         except ImportError:
@@ -215,7 +236,7 @@ def file_read(params: dict) -> str:
         document = Document(path)
         text = "\n".join(paragraph.text for paragraph in document.paragraphs)
 
-    else:  # .csv или .xlsx
+    elif suffix in TABLE_SUFFIXES:
         try:
             import pandas as pd
         except ImportError:
@@ -224,6 +245,11 @@ def file_read(params: dict) -> str:
         frame = pd.read_csv(path, sep=";") if suffix == ".csv" else pd.read_excel(path)
         # to_string() рисует таблицу текстом — читаемо и в логе, и вслух.
         text = frame.to_string(index=False)
+
+    else:
+        # errors="replace" — если файл вдруг в другой кодировке, программа
+        # не упадёт, а покажет непонятные символы вместо части текста.
+        text = path.read_text(encoding="utf-8", errors="replace")
 
     if len(text) > config.MAX_FILE_READ_CHARS:
         text = text[: config.MAX_FILE_READ_CHARS] + "\n... (текст обрезан)"
@@ -244,12 +270,12 @@ def file_read(params: dict) -> str:
 def file_rename(params: dict) -> str:
     """Переименовывает файл. params: {"path": "старое.txt", "new_name": "новое.txt"}
 
-    new_name — именно ИМЯ, без папок: переименование не должно превращаться
-    в способ переместить файл куда-нибудь в системную папку.
+    new_name — именно ИМЯ, без папок. Переименование меняет название,
+    а не перекладывает файл в другое место: так понятнее и предсказуемее.
     """
-    path = _safe_path(params.get("path", ""))
+    path = resolve_path(params.get("path", ""))
 
-    new_name = str(params.get("new_name", "")).strip()
+    new_name = str(params.get("new_name", "")).strip().strip('"')
     if not new_name:
         raise ValueError("Не указано новое имя (параметр 'new_name')")
 
@@ -259,17 +285,16 @@ def file_rename(params: dict) -> str:
         raise ValueError("Новое имя не должно содержать путь — только имя файла")
 
     if not path.exists():
-        raise ValueError(f"Файл '{path.name}' не найден в рабочей папке")
+        raise ValueError(f"Файл '{path}' не найден")
 
-    # Новый путь тоже проходит полную проверку (папка + расширение).
-    target = _safe_path(str(path.parent.relative_to(config.FILES_ROOT.resolve()) / new_name))
+    target = path.with_name(new_name)
 
     if target.exists():
         raise ValueError(f"Файл '{new_name}' уже существует — переименование отменено")
 
     path.rename(target)
 
-    log.info("Переименован файл: %s -> %s", path.name, target.name)
+    log.info("Переименован файл: %s -> %s", path, target.name)
     return f"Файл '{path.name}' переименован в '{target.name}'"
 
 
@@ -281,22 +306,28 @@ def file_rename(params: dict) -> str:
 def file_delete(params: dict) -> str:
     """Удаляет файл. params: {"path": "заметка.txt"}
 
-    Самое опасное действие в проекте, поэтому оно защищено дважды:
+    Удалить можно файл в любой папке компьютера. Единственный тормоз —
+    твой клик, зато он обязателен:
       1. В белом списке стоит always_confirm=True — окно «Разрешить»
          появится ВСЕГДА, даже если модель прислала needs_confirmation:false.
-      2. Удалять можно только внутри рабочей папки (общая проверка _safe_path).
+      2. В окне видно полный путь: понятно, что именно удаляется.
+      3. Если файл в системной папке Windows — окно покажет красное
+         предупреждение об этом.
 
     Сюда управление попадает уже ПОСЛЕ твоего клика «Разрешить» —
-    об этом заботится dispatcher.py, здесь никаких проверок согласия нет.
+    об этом заботится dispatcher.py, здесь проверок согласия нет.
 
-    Заметка на будущее: файл удаляется насовсем, мимо Корзины. Если захочешь
-    в Корзину — установи `pip install send2trash` и замени path.unlink()
-    на send2trash.send2trash(str(path)).
+    Папки не удаляются намеренно: одной командой можно потерять слишком
+    много. Если понадобится — это отдельное действие с отдельным правилом.
+
+    Заметка: файл удаляется насовсем, мимо Корзины. Хочешь в Корзину —
+    установи `pip install send2trash` и замени path.unlink() на
+    send2trash.send2trash(str(path)).
     """
-    path = _safe_path(params.get("path", ""))
+    path = resolve_path(params.get("path", ""))
 
     if not path.exists():
-        raise ValueError(f"Файл '{path.name}' не найден в рабочей папке")
+        raise ValueError(f"Файл '{path}' не найден")
 
     if not path.is_file():
         raise ValueError(f"'{path.name}' — это папка. Удаление папок запрещено")

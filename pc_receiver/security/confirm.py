@@ -30,10 +30,14 @@ log = logging.getLogger(__name__)
 class _Request:
     """Одна заявка на подтверждение, путешествующая между потоками."""
 
-    def __init__(self, title: str, message: str, timeout_sec: int):
+    def __init__(self, title: str, message: str, timeout_sec: int, warning: str = ""):
         self.title = title
         self.message = message
         self.timeout_sec = timeout_sec
+
+        # Текст красного предупреждения (например, «это системная папка»).
+        # Пустая строка — предупреждения нет.
+        self.warning = warning
 
         # Event — это "флажок": фоновый поток ждёт, пока его поднимут.
         self.done = threading.Event()
@@ -62,13 +66,16 @@ class ConfirmationService:
 
     # -- Часть, вызываемая из ФОНОВОГО потока -------------------------------
 
-    def ask(self, title: str, message: str) -> bool:
+    def ask(self, title: str, message: str, warning: str = "") -> bool:
         """Спрашивает у пользователя разрешение. Блокирует вызывающий поток.
 
         Возвращает True только если человек нажал "Разрешить".
         Во всех остальных случаях (отказ, таймаут, ошибка) — False.
+
+        warning — необязательный текст, который будет показан крупно
+        и красным (например, предупреждение о системной папке).
         """
-        request = _Request(title, message, self._timeout_sec)
+        request = _Request(title, message, self._timeout_sec, warning)
         self._queue.put(request)
 
         # Ждём ответ. Небольшой запас (+5 сек) к таймауту самого окна нужен,
@@ -154,12 +161,26 @@ class ConfirmationService:
         tk.Label(
             window,
             text=request.message,
-            wraplength=380,
+            wraplength=420,
             justify="left",
             padx=20,
             pady=20,
             font=("Segoe UI", 11),
         ).pack()
+
+        # Красная полоса с предупреждением — только если оно есть.
+        if request.warning:
+            tk.Label(
+                window,
+                text=request.warning,
+                wraplength=420,
+                justify="left",
+                padx=20,
+                pady=10,
+                font=("Segoe UI", 10, "bold"),
+                fg="white",
+                bg="#c0392b",   # тёмно-красный фон, чтобы нельзя было не заметить
+            ).pack(fill="x", padx=15)
 
         # Строка обратного отсчёта — видно, сколько осталось времени.
         countdown_label = tk.Label(window, text="", font=("Segoe UI", 9), fg="gray")

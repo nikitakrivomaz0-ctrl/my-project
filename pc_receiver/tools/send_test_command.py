@@ -34,150 +34,107 @@ URL = f"http://127.0.0.1:{config.PORT}/command"
 TEST_COMMANDS = [
     (
         "Проверка связи",
-        {
-            "action": "ping",
-            "params": {},
-            "needs_confirmation": False,
-            "voice_response": "Я на связи",
-        },
+        {"action": "ping", "params": {},
+         "needs_confirmation": False, "voice_response": "Я на связи"},
+    ),
+    # --- Программы и игры -------------------------------------------------
+    (
+        "ПРОГРАММЫ: что вообще установлено (первые 60)",
+        {"action": "list_apps", "params": {},
+         "needs_confirmation": False, "voice_response": "Смотрю список программ"},
     ),
     (
-        "Открыть блокнот (без подтверждения)",
-        {
-            "action": "open_app",
-            "params": {"name": "блокнот"},
-            "needs_confirmation": False,
-            "voice_response": "Открываю блокнот",
-        },
+        "ПРОГРАММЫ: поиск по слову — впиши своё в params.query",
+        {"action": "list_apps", "params": {"query": "steam"},
+         "needs_confirmation": False, "voice_response": "Ищу"},
     ),
     (
-        "Открыть калькулятор с подтверждением (модель попросила спросить)",
-        {
-            "action": "open_app",
-            "params": {"name": "калькулятор"},
-            "needs_confirmation": True,
-            "voice_response": "Открываю калькулятор",
-        },
+        "ПРОГРАММЫ: открыть блокнот",
+        {"action": "open_app", "params": {"name": "блокнот"},
+         "needs_confirmation": False, "voice_response": "Открываю блокнот"},
     ),
     (
-        "Тест окна подтверждения (always_confirm в белом списке)",
-        {
-            "action": "demo_confirm",
-            "params": {},
-            "needs_confirmation": False,
-            "voice_response": "Проверяю подтверждение",
-        },
+        "ИГРЫ: запустить Steam (замени name на свою игру)",
+        {"action": "open_app", "params": {"name": "Steam"},
+         "needs_confirmation": False, "voice_response": "Запускаю Стим"},
     ),
     (
-        "ЗАПРЕЩЁННОЕ действие — должно быть заблокировано белым списком",
-        {
-            "action": "format_disk",
-            "params": {"drive": "C:"},
-            "needs_confirmation": False,
-            "voice_response": "Форматирую диск",
-        },
+        "ПАПКИ: открыть Загрузки в Проводнике",
+        {"action": "open_path", "params": {"path": "загрузки"},
+         "needs_confirmation": False, "voice_response": "Открываю загрузки"},
     ),
     (
-        "Разрешённое действие с лишним параметром — параметр отбросится",
-        {
-            "action": "open_app",
-            "params": {"name": "блокнот", "run_as_admin": True},
-            "needs_confirmation": False,
-            "voice_response": "Открываю блокнот",
-        },
+        "САЙТЫ: открыть сайт в браузере",
+        {"action": "open_url", "params": {"url": "https://ya.ru"},
+         "needs_confirmation": False, "voice_response": "Открываю сайт"},
     ),
     (
-        "Неизвестная программа — должна получить понятный отказ",
-        {
-            "action": "open_app",
-            "params": {"name": "секретная программа"},
-            "needs_confirmation": False,
-            "voice_response": "Открываю",
-        },
+        "ЗАПУСК ПО ПУТИ: спросит разрешение (файла может не быть — это нормально)",
+        {"action": "run_program", "params": {"path": "загрузки\\setup.exe"},
+         "needs_confirmation": False, "voice_response": "Запускаю установщик"},
     ),
-    # --- Файлы (появятся в рабочей папке из config.FILES_ROOT) -----------
+    # --- Файлы: смотреть можно свободно ------------------------------------
     (
-        "ФАЙЛЫ: создать заметку заметка.txt (спросит подтверждение)",
-        {
-            "action": "file_create",
-            "params": {
-                "path": "заметка.txt",
-                "content": "Привет!\nЭто файл, который создала колонка.",
-            },
-            "needs_confirmation": False,
-            "voice_response": "Создаю заметку",
-        },
+        "ФАЙЛЫ: что лежит в Загрузках",
+        {"action": "file_list", "params": {"path": "загрузки"},
+         "needs_confirmation": False, "voice_response": "Смотрю загрузки"},
     ),
     (
-        "ФАЙЛЫ: прочитать заметка.txt",
-        {
-            "action": "file_read",
-            "params": {"path": "заметка.txt"},
-            "needs_confirmation": False,
-            "voice_response": "Читаю заметку",
-        },
+        "ФАЙЛЫ: прочитать системный файл — доступ есть, окна нет",
+        {"action": "file_read", "params": {"path": r"C:\Windows\win.ini"},
+         "needs_confirmation": False, "voice_response": "Читаю"},
+    ),
+    # --- Файлы: менять только с подтверждением -----------------------------
+    (
+        "ФАЙЛЫ: создать заметку (спросит разрешение)",
+        {"action": "file_create",
+         "params": {"path": "заметка.txt", "content": "Привет!\nЭто файл от колонки."},
+         "needs_confirmation": False, "voice_response": "Создаю заметку"},
     ),
     (
-        "ФАЙЛЫ: переименовать заметка.txt в список.txt",
-        {
-            "action": "file_rename",
-            "params": {"path": "заметка.txt", "new_name": "список.txt"},
-            "needs_confirmation": False,
-            "voice_response": "Переименовываю",
-        },
+        "ФАЙЛЫ: создать файл на Рабочем столе",
+        {"action": "file_create",
+         "params": {"path": "рабочий стол\\список дел.txt", "content": "1. Собрать колонку"},
+         "needs_confirmation": False, "voice_response": "Создаю на столе"},
     ),
     (
-        "ФАЙЛЫ: создать таблицу покупки.csv (нужен pandas)",
-        {
-            "action": "file_create",
-            "params": {
-                "path": "покупки.csv",
-                "content": "Товар;Цена\nХлеб;50\nМолоко;90",
-            },
-            "needs_confirmation": False,
-            "voice_response": "Создаю таблицу",
-        },
+        "ФАЙЛЫ: прочитать заметку",
+        {"action": "file_read", "params": {"path": "заметка.txt"},
+         "needs_confirmation": False, "voice_response": "Читаю заметку"},
     ),
     (
-        "ФАЙЛЫ: создать документ Word отчёт.docx (нужен python-docx)",
-        {
-            "action": "file_create",
-            "params": {
-                "path": "отчёт.docx",
-                "content": "Отчёт за неделю\nВсё работает.",
-            },
-            "needs_confirmation": False,
-            "voice_response": "Создаю документ",
-        },
+        "ФАЙЛЫ: переименовать (спросит разрешение)",
+        {"action": "file_rename", "params": {"path": "заметка.txt", "new_name": "список.txt"},
+         "needs_confirmation": False, "voice_response": "Переименовываю"},
+    ),
+    (
+        "ФАЙЛЫ: таблица покупки.csv (нужен pandas)",
+        {"action": "file_create",
+         "params": {"path": "покупки.csv", "content": "Товар;Цена\nХлеб;50\nМолоко;90"},
+         "needs_confirmation": False, "voice_response": "Создаю таблицу"},
+    ),
+    (
+        "ФАЙЛЫ: документ Word (нужен python-docx)",
+        {"action": "file_create",
+         "params": {"path": "отчёт.docx", "content": "Отчёт за неделю\nВсё работает."},
+         "needs_confirmation": False, "voice_response": "Создаю документ"},
     ),
     (
         "ФАЙЛЫ: УДАЛИТЬ список.txt — окно появится обязательно",
-        {
-            "action": "file_delete",
-            "params": {"path": "список.txt"},
-            # Модель «забыла» флаг — окно всё равно появится,
-            # потому что в белом списке стоит always_confirm=True.
-            "needs_confirmation": False,
-            "voice_response": "Удаляю файл",
-        },
+        {"action": "file_delete", "params": {"path": "список.txt"},
+         # Модель «забыла» флаг — окно всё равно появится.
+         "needs_confirmation": False, "voice_response": "Удаляю файл"},
     ),
     (
-        "ФАЙЛЫ: попытка выйти за рабочую папку — должна быть заблокирована",
-        {
-            "action": "file_read",
-            "params": {"path": "..\\..\\..\\Windows\\win.ini"},
-            "needs_confirmation": False,
-            "voice_response": "Читаю системный файл",
-        },
+        "★ ОПАСНОЕ: изменить файл в C:\\Windows — окно с КРАСНЫМ предупреждением",
+        {"action": "file_create",
+         "params": {"path": r"C:\Windows\проверка колонки.txt", "content": "тест"},
+         "needs_confirmation": False, "voice_response": "Пишу в системную папку"},
     ),
     (
-        "ФАЙЛЫ: попытка создать .bat — формат не поддерживается",
-        {
-            "action": "file_create",
-            "params": {"path": "вирус.bat", "content": "del *.*"},
-            "needs_confirmation": False,
-            "voice_response": "Создаю файл",
-        },
+        "БЕЗОПАСНОСТЬ: действия нет в белом списке — блокировка без окна",
+        {"action": "format_disk", "params": {"drive": "C:"},
+         "needs_confirmation": False, "voice_response": "Форматирую диск"},
     ),
 ]
 
@@ -232,7 +189,12 @@ def main() -> None:
             return
 
         if choice == "a":
-            for _, payload in TEST_COMMANDS:
+            # Команды, помеченные звёздочкой, пропускаем: они лезут
+            # в системные папки. Такое запускают осознанно, по номеру.
+            for title, payload in TEST_COMMANDS:
+                if title.startswith("★"):
+                    print(f"\n(пропускаю «{title}» — запусти вручную по номеру)")
+                    continue
                 send(payload)
             continue
 
