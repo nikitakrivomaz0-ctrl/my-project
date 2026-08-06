@@ -2,29 +2,28 @@
 """
 files.py — действия с файлами: список, создать, прочитать, переименовать, удалить.
 
-ДОСТУП: весь компьютер. Любые диски, любые папки, любые форматы.
-Короткое имя («заметка.txt») попадёт в папку из config.DEFAULT_FILES_DIR,
-полный путь («D:\\Игры\\сейвы\\save.txt») — ровно туда, куда указан.
+ГДЕ работает: на всём компьютере. Любые диски, любые папки, включая
+C:\\Windows. Запретных путей нет. Короткое имя («заметка.txt») попадёт
+в папку из config.DEFAULT_FILES_DIR, полный путь («D:\\Игры\\save.txt») —
+ровно туда, куда указан.
 
-Запретных папок нет. Тормозом служит не список путей, а подтверждение:
-любое ИЗМЕНЕНИЕ (создать, переименовать, удалить) помечено в белом списке
-как always_confirm=True, поэтому окно «Разрешить» появляется всегда.
-Чтение и просмотр папок идут без окна — они ничего не портят.
+С ЧЕМ работает: только с документами из списка SUPPORTED_SUFFIXES.
+Это второе, независимое ограничение: колонка ходит куда угодно,
+но трогает там только текст и таблицы. Программы (.exe, .bat, .ps1),
+картинки и архивы этими действиями не создать, не прочитать,
+не переименовать и не удалить.
 
-Для системных папок Windows окно дополнительно рисует красное
-предупреждение (список папок — config.SENSITIVE_FOLDERS).
-
-Форматы:
-    .docx             — документы Word, через python-docx
-    .csv, .xlsx       — таблицы, через pandas (+ openpyxl)
-    всё остальное     — как обычный текст
+КОГДА спрашивает: любое ИЗМЕНЕНИЕ (создать, переименовать, удалить)
+помечено в белом списке как always_confirm=True, поэтому окно
+«Разрешить» появляется всегда. Чтение и просмотр папок — без окна.
+Для системных папок Windows окно рисует красное предупреждение
+(список — config.SENSITIVE_FOLDERS).
 
 Библиотеки импортируются внутри функций («ленивый импорт»), поэтому
 приёмник запускается даже без установленных pandas и python-docx.
 """
 
 import logging
-from datetime import datetime
 from pathlib import Path
 
 import config
@@ -35,17 +34,44 @@ from .registry import register
 log = logging.getLogger(__name__)
 
 # Форматы, которые нужно открывать особым способом, а не как текст.
-DOCX_SUFFIXES = {".docx"}
-TABLE_SUFFIXES = {".csv", ".xlsx"}
+TEXT_SUFFIXES = {".txt", ".md"}
+DOCX_SUFFIXES = {".docx"}          # Word, нужен python-docx
+TABLE_SUFFIXES = {".csv", ".xlsx"}  # таблицы, нужен pandas
 
-# Расширения, которые точно не текст. Их бессмысленно зачитывать вслух,
-# поэтому вместо содержимого вернём описание файла (размер, дата).
-BINARY_SUFFIXES = {
-    ".exe", ".dll", ".msi", ".zip", ".rar", ".7z", ".iso",
-    ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".ico", ".webp",
-    ".mp3", ".wav", ".flac", ".mp4", ".avi", ".mkv", ".mov",
-    ".pdf", ".pyc", ".bin", ".dat", ".db",
-}
+# ===========================================================================
+#  ★ СПИСОК ДОПУСТИМЫХ ФОРМАТОВ
+#
+#  Всё, чего здесь нет, файловыми действиями не трогается вообще.
+#  Именно это не даёт колонке создать .bat со зловредной командой
+#  или испортить .exe установленной программы.
+#
+#  Нужно больше форматов — допиши расширение сюда. Например, добавь
+#  ".json", ".log", ".ini", ".py", чтобы колонка читала и правила
+#  настроечные файлы: они обычные текстовые, обработка уже есть.
+#
+#  Добавлять сюда .exe, .bat, .cmd, .ps1 не стоит: запускать программы
+#  и так можно действием run_program, которое спрашивает разрешение,
+#  а вот создавать их незачем.
+# ===========================================================================
+SUPPORTED_SUFFIXES = TEXT_SUFFIXES | DOCX_SUFFIXES | TABLE_SUFFIXES
+
+
+def _check_supported(path: Path) -> None:
+    """Проверяет расширение файла по списку SUPPORTED_SUFFIXES.
+
+    Ничего не возвращает: либо молча пропускает, либо бросает ValueError.
+    Вызывается ВСЕМИ файловыми действиями, чтобы правило было одно
+    и его нельзя было случайно обойти через какое-то одно действие.
+    """
+    suffix = path.suffix.lower()
+
+    if suffix not in SUPPORTED_SUFFIXES:
+        raise ValueError(
+            f"Формат '{suffix or 'без расширения'}' недоступен файловым "
+            f"действиям. Разрешены: {', '.join(sorted(SUPPORTED_SUFFIXES))}. "
+            f"Открыть такой файл подходящей программой можно действием "
+            f"open_path, запустить программу — run_program"
+        )
 
 
 def _missing_library(name: str, pip_name: str) -> ValueError:
@@ -125,6 +151,8 @@ def file_create(params: dict) -> str:
         остальные — текст как есть.
     """
     path = resolve_path(params.get("path", ""))
+    _check_supported(path)
+
     content = str(params.get("content", ""))
 
     if len(content) > config.MAX_FILE_WRITE_CHARS:
@@ -196,11 +224,12 @@ def _text_to_table(content: str):
 def file_read(params: dict) -> str:
     """Читает файл и возвращает содержимое. params: {"path": "заметка.txt"}
 
-    Читать можно откуда угодно, включая системные папки: чтение ничего
-    не портит. Ограничения только практические — размер файла и длина
-    ответа, потому что колонка зачитывает его вслух.
+    Читать можно из любой папки компьютера, включая системные: чтение
+    ничего не портит, поэтому окно подтверждения не показывается.
+    Ограничения — только по формату файла и по размеру.
     """
     path = resolve_path(params.get("path", ""))
+    _check_supported(path)
 
     if not path.exists():
         raise ValueError(f"Файл '{path}' не найден")
@@ -210,16 +239,6 @@ def file_read(params: dict) -> str:
 
     size = path.stat().st_size
     suffix = path.suffix.lower()
-
-    # Картинки, музыка, программы — не текст. Вместо мусора на экране
-    # возвращаем описание файла.
-    if suffix in BINARY_SUFFIXES:
-        changed = datetime.fromtimestamp(path.stat().st_mtime)
-        return (
-            f"Файл '{path.name}' — не текстовый ({suffix}). "
-            f"Размер: {describe_size(size)}, изменён: {changed:%d.%m.%Y %H:%M}. "
-            f"Открыть его подходящей программой: действие open_path"
-        )
 
     if size > config.MAX_FILE_READ_BYTES:
         raise ValueError(
@@ -274,6 +293,7 @@ def file_rename(params: dict) -> str:
     а не перекладывает файл в другое место: так понятнее и предсказуемее.
     """
     path = resolve_path(params.get("path", ""))
+    _check_supported(path)
 
     new_name = str(params.get("new_name", "")).strip().strip('"')
     if not new_name:
@@ -288,6 +308,11 @@ def file_rename(params: dict) -> str:
         raise ValueError(f"Файл '{path}' не найден")
 
     target = path.with_name(new_name)
+
+    # Новое имя проверяем отдельно! Иначе переименованием «заметка.txt»
+    # в «вирус.bat» можно было бы обойти список форматов и получить
+    # исполняемый файл в обход всех правил.
+    _check_supported(target)
 
     if target.exists():
         raise ValueError(f"Файл '{new_name}' уже существует — переименование отменено")
@@ -306,8 +331,11 @@ def file_rename(params: dict) -> str:
 def file_delete(params: dict) -> str:
     """Удаляет файл. params: {"path": "заметка.txt"}
 
-    Удалить можно файл в любой папке компьютера. Единственный тормоз —
-    твой клик, зато он обязателен:
+    Удалить можно документ в любой папке компьютера — но только документ:
+    расширение проверяется по SUPPORTED_SUFFIXES, поэтому снести .exe
+    или .dll этим действием не получится.
+
+    Защита от случайного удаления:
       1. В белом списке стоит always_confirm=True — окно «Разрешить»
          появится ВСЕГДА, даже если модель прислала needs_confirmation:false.
       2. В окне видно полный путь: понятно, что именно удаляется.
@@ -325,6 +353,7 @@ def file_delete(params: dict) -> str:
     send2trash.send2trash(str(path)).
     """
     path = resolve_path(params.get("path", ""))
+    _check_supported(path)
 
     if not path.exists():
         raise ValueError(f"Файл '{path}' не найден")

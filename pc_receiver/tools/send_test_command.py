@@ -132,6 +132,16 @@ TEST_COMMANDS = [
          "needs_confirmation": False, "voice_response": "Пишу в системную папку"},
     ),
     (
+        "БЕЗОПАСНОСТЬ: создать вирус.bat — формат недоступен файловым действиям",
+        {"action": "file_create", "params": {"path": "вирус.bat", "content": "del *.*"},
+         "needs_confirmation": False, "voice_response": "Создаю файл"},
+    ),
+    (
+        "БЕЗОПАСНОСТЬ: переименовать .txt в .bat — лазейка закрыта",
+        {"action": "file_rename", "params": {"path": "покупки.csv", "new_name": "вирус.bat"},
+         "needs_confirmation": False, "voice_response": "Переименовываю"},
+    ),
+    (
         "БЕЗОПАСНОСТЬ: действия нет в белом списке — блокировка без окна",
         {"action": "format_disk", "params": {"drive": "C:"},
          "needs_confirmation": False, "voice_response": "Форматирую диск"},
